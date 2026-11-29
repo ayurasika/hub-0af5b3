@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="こころのハブ">
+<title>こころのハブ</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%237b2ff7'/><text x='50' y='72' font-size='58' text-anchor='middle' fill='white'>🏠</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;background:#eaf4fb;color:#1a1a2e;min-height:100vh;padding-bottom:60px;}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px;}
+
+/* header */
+.header{background:linear-gradient(135deg,#4a9bd9,#7b2ff7);color:#fff;padding:16px 16px 14px;border-radius:0 0 22px 22px;box-shadow:0 3px 12px rgba(74,155,217,.35);}
+.header h1{font-size:1.25rem;font-weight:900;}
+.header .date{font-size:.85rem;opacity:.92;margin-top:2px;}
+.header .week{display:inline-block;margin-top:6px;font-size:.7rem;background:rgba(255,255,255,.22);border-radius:12px;padding:2px 10px;}
+.header .sync{display:inline-block;margin-top:6px;margin-left:6px;font-size:.7rem;background:rgba(255,255,255,.22);border-radius:12px;padding:2px 10px;}
+.header .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.header .exam{flex:none;text-align:center;background:rgba(255,255,255,.2);border-radius:14px;padding:5px 12px 6px;line-height:1.15;}
+.header .exam .l{font-size:.68rem;opacity:.95;}
+.header .exam .n{font-size:1.6rem;font-weight:900;}
+.header .exam .n small{font-size:.75rem;font-weight:700;margin-left:1px;}
+.header .exam .wk{font-size:.7rem;font-weight:700;opacity:.95;margin-top:1px;}
+
+/* cards */
+.card{background:#fff;border-radius:18px;margin-top:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(30,60,120,.08);}
+.card h2{font-size:1.02rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+.card h2 .badge{margin-left:auto;font-size:.68rem;font-weight:700;color:#888;}
+.sub{font-size:.72rem;color:#999;margin-top:2px;}
+
+/* checklist */
+.chk{margin-top:10px;}
+.chk .item{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px;border:2px solid #e6eef7;margin-bottom:8px;font-weight:700;font-size:.95rem;cursor:pointer;user-select:none;transition:.15s;}
+.chk .item .box{flex:0 0 auto;width:28px;height:28px;border-radius:9px;border:2.5px solid #b9cde2;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;background:#fff;transition:.15s;}
+.chk .item.done{background:#f0fbf4;border-color:#9fdcb8;color:#1f9d52;}
+.chk .item.done .box{background:#1f9d52;border-color:#1f9d52;}
+.dots{display:flex;gap:5px;margin-top:4px;padding-left:4px;align-items:center;}
+.dots .d{width:9px;height:9px;border-radius:50%;background:#dde8f2;}
+.dots .d.on{background:#1f9d52;}
+.dots .lbl{font-size:.62rem;color:#aaa;margin-left:4px;}
+
+/* accent per section */
+.am h2{color:#e8930c;} .pm h2{color:#2a7cc7;} .rika h2{color:#7b2ff7;} .kanji h2{color:#4472C4;} .yoji h2{color:#b8860b;} .hinshi h2{color:#2a9d8f;} .mama h2{color:#d84a7f;} .tani h2{color:#3a5fd9;} .km h2{color:#e8611a;} .naoshi h2{color:#e0533d;} .uchu h2{color:#5a4fcf;} .denryu h2{color:#d98a00;}
+
+/* まちがい直し（暗記系） */
+.card.naoshi{border:2px solid #ffd9d2;}
+.naoshi .progress{background:#ffece8;}
+.naoshi .progress .bar{background:linear-gradient(90deg,#ff9b86,#e0533d);}
+.naoshi .plabel{color:#e0533d;}
+.actbtn{display:inline-block;margin:6px 0 2px;padding:6px 12px;border-radius:999px;background:#0d7a8f;color:#fff;font-weight:700;font-size:.8rem;text-decoration:none;}
+.actbtn.plain{background:#eef6f8;color:#0d5f6f;}
+.todaydo{background:#fff7e0;border:1.5px solid #f2d27a;border-radius:10px;padding:9px 12px;margin:0 0 10px;font-size:.86rem;color:#6b4e00;}
+.todaydo a{color:#0d7a8f;font-weight:700;}
+.naoshi .q{border-color:#ffd9d2;}
+.naoshi .q .unit{color:#e0533d;background:#fff0ec;}
+.naoshi .q .src{font-size:.6rem;color:#bbb;font-weight:700;margin-left:auto;white-space:nowrap;}
+.naoshi .q .ans .why{background:#fff6f4;}
+.naoshi .q .ans .why b{color:#e0533d;}
+.naoshi .nbtns{display:flex;gap:8px;margin-top:8px;}
+.naoshi .nbtn{border:none;border-radius:14px;font-family:inherit;font-weight:900;font-size:.75rem;padding:7px 16px;cursor:pointer;}
+.naoshi .nbtn.ok{background:#eafaf0;color:#1f9d52;}
+.naoshi .nbtn.ng{background:#fdf0f0;color:#d32f2f;}
+.naoshi .streak{font-size:.68rem;color:#999;font-weight:700;align-self:center;margin-left:auto;}
+.naoshi .q.grad{border-color:#c8e6d2;background:#fbfffc;opacity:.65;}
+.naoshi .q.grad .qhead{color:#1f9d52;}
+.naoshi .q.grad .qhead::after{content:"🎓";margin-left:6px;}
+.naoshi .gradhead{font-size:.68rem;color:#1f9d52;font-weight:900;margin:14px 0 6px;border-top:1px dashed #cfe8d8;padding-top:10px;}
+.naoshi .subhead{font-size:.72rem;font-weight:900;color:#e0533d;margin:12px 0 5px;display:flex;align-items:baseline;gap:8px;}
+.naoshi .subhead:first-child{margin-top:2px;}
+.naoshi .subhead span{font-size:.64rem;color:#bbb;font-weight:700;}
+.naoshi .empty{font-size:.8rem;color:#888;text-align:center;padding:14px 0;line-height:1.7;}
+
+/* 計算マスター（写真→丸つけ） */
+.btn.orange{background:#e8611a;color:#fff;}
+.km-status{margin-top:8px;font-size:.78rem;font-weight:700;color:#e8611a;min-height:1.2em;}
+.km-result{margin-top:10px;border:2px solid #ffe3d1;border-radius:12px;padding:10px 12px;background:#fffaf6;}
+.km-result .rdate{font-size:.72rem;font-weight:900;color:#e8611a;}
+.km-result .rsheet{font-size:.72rem;color:#999;margin-left:6px;}
+.km-marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.km-mark{border-radius:10px;padding:5px 9px;font-size:.8rem;font-weight:900;background:#f0fbf4;color:#1f9d52;border:1.5px solid #9fdcb8;}
+.km-mark.ng{background:#fdf0f0;color:#d32f2f;border-color:#f0b9b9;}
+.km-mark small{font-weight:700;font-size:.68rem;margin-left:3px;}
+.km-msg{margin-top:8px;font-size:.85rem;line-height:1.7;background:#fff3e9;border-radius:10px;padding:8px 11px;color:#444;}
+.km-msg b{color:#e8611a;}
+.km-keikou{margin-top:10px;border:2px dashed #f5c99f;border-radius:12px;padding:9px 12px;background:#fffdf9;font-size:.85rem;line-height:1.7;color:#444;}
+.km-keikou .ktitle{font-size:.75rem;font-weight:900;color:#e8611a;}
+.km-keikou ul{margin:4px 0 0;padding-left:1.2em;}
+.km-keikou .kgood{margin-top:4px;color:#1f9d52;font-weight:700;}
+.btn.indigo{background:#3a5fd9;color:#fff;}
+.btn.dark{background:#1a1a2e;color:#fff;}
+
+/* 今日の四字熟語 */
+/* 四字熟語クイズ */
+.yoji .progress{background:#fdf6e0;}
+.yoji .progress .bar{background:linear-gradient(90deg,#e8c66a,#b8860b);}
+.yoji .plabel{color:#b8860b;}
+.yq{border:2px solid #f2e7c4;border-radius:12px;margin-top:8px;padding:11px 12px;background:#fffdf6;}
+.yq .qno{font-size:.62rem;font-weight:900;color:#b8860b;background:#fdf6e0;border-radius:8px;padding:2px 7px;}
+.yq .imi{font-size:.98rem;font-weight:700;line-height:1.6;margin-top:7px;}
+.yq .hint{display:none;margin-top:7px;font-size:.8rem;color:#666;background:#fdf6e0;border-radius:8px;padding:7px 10px;line-height:1.6;}
+.yq.hintopen .hint{display:block;}
+.yq .ansbox{display:none;margin-top:9px;border-top:1px dashed #ecdfb8;padding-top:9px;text-align:center;}
+.yq.open .ansbox{display:block;}
+.yq .yw{font-size:1.8rem;font-weight:900;letter-spacing:.1em;color:#1a1a2e;}
+.yq .yy{font-size:.75rem;color:#b8860b;margin-top:2px;}
+.yq .cau2{font-size:.72rem;color:#d32f2f;font-weight:900;margin-top:5px;}
+.yq .ybtns{display:flex;gap:8px;margin-top:9px;align-items:center;justify-content:center;}
+.yq .ybtn{border:none;border-radius:14px;font-family:inherit;font-weight:900;font-size:.75rem;padding:7px 16px;cursor:pointer;}
+.yq .ybtn.ok{background:#eafaf0;color:#1f9d52;} .yq .ybtn.ng{background:#fdf0f0;color:#d32f2f;}
+.yq .streak{font-size:.68rem;color:#999;font-weight:700;}
+.yq.grad{border-color:#c8e6d2;background:#fbfffc;opacity:.7;}
+.yq .peek{border:none;background:none;font-family:inherit;font-size:.76rem;font-weight:900;color:#b8860b;cursor:pointer;padding:6px 0 0;}
+.btnrow{display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap;}
+.btn{border:none;border-radius:20px;padding:9px 18px;font-family:inherit;font-size:.82rem;font-weight:900;cursor:pointer;background:#eef4fb;color:#2a7cc7;}
+.btn.main{background:#7b2ff7;color:#fff;}
+.btn.gold{background:#b8860b;color:#fff;}
+.btn.blue{background:#4472C4;color:#fff;}
+.btn.teal{background:#2a9d8f;color:#fff;}
+a.btn{text-decoration:none;display:inline-block;text-align:center;}
+
+/* 理科カンペ */
+.progress{margin-top:8px;height:10px;background:#efe6ff;border-radius:6px;overflow:hidden;}
+.progress .bar{height:100%;background:linear-gradient(90deg,#a56bff,#7b2ff7);width:0%;transition:.3s;}
+.plabel{font-size:.7rem;color:#7b2ff7;font-weight:700;margin-top:3px;text-align:right;}
+.qlist{margin-top:10px;display:none;}
+.qlist.open{display:block;}
+.q{border:2px solid #efe6ff;border-radius:12px;margin-bottom:8px;overflow:hidden;}
+.q .qhead{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;cursor:pointer;font-weight:700;font-size:.9rem;line-height:1.5;}
+.q .unit{flex:0 0 auto;font-size:.62rem;font-weight:900;color:#7b2ff7;background:#f3ebff;border-radius:8px;padding:2px 7px;margin-top:2px;white-space:nowrap;}
+.q.trap .qhead::after{content:"⚠";color:#d32f2f;margin-left:auto;}
+.q .ans{display:none;padding:0 12px 10px;font-size:.85rem;line-height:1.6;}
+.q .ans .a{color:#c0392b;font-weight:900;}
+.q .ans .why{margin-top:4px;color:#555;font-size:.78rem;background:#f8f5ff;border-radius:8px;padding:6px 9px;}
+.q .ans .why b{color:#7b2ff7;}
+.q .saidbtn{margin-top:8px;border:none;border-radius:14px;background:#f3ebff;color:#7b2ff7;font-family:inherit;font-weight:900;font-size:.75rem;padding:6px 14px;cursor:pointer;}
+.q.said{border-color:#c9a8ff;background:#fdfbff;}
+.q.said .qhead{color:#7b2ff7;}
+.q.open .ans{display:block;}
+
+/* 四字熟語ぜんぶ（意味から当てるクイズ形式） */
+.ylist{margin-top:10px;display:none;}
+.ylist.open{display:block;}
+.ylist .ylead{font-size:.75rem;color:#b8860b;font-weight:700;margin-bottom:4px;}
+.y{border-bottom:1px dashed #e8e2d5;padding:10px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.y .yi{font-size:.9rem;font-weight:700;line-height:1.6;}
+.y .yi .no{display:inline-block;min-width:2em;font-size:.68rem;color:#b8860b;font-weight:900;}
+.y .ytap{font-size:.7rem;color:#c9a75a;font-weight:700;margin-top:3px;}
+.y .ya{display:none;margin-top:6px;background:#fdf6e0;border-radius:10px;padding:8px 10px;}
+.y.open .ya{display:block;}
+.y.open .ytap{display:none;}
+.y .yw{font-weight:900;font-size:1.25rem;letter-spacing:.08em;}
+.y .yw .cau{color:#d32f2f;font-size:.72rem;margin-left:6px;letter-spacing:0;}
+.y .yd{font-size:.8rem;color:#555;line-height:1.6;margin-top:4px;}
+.y .yd b{color:#b8860b;}
+.y .ymark{display:inline-block;margin-left:6px;font-size:.66rem;font-weight:900;color:#1f9d52;background:#eafaf0;border-radius:8px;padding:1px 7px;vertical-align:middle;}
+.y.mem{background:#f6fcf8;}
+.y.mem .yi{color:#7a9a86;}
+.y .ybtns2{display:flex;gap:8px;margin-top:8px;align-items:center;}
+.y .ybtns2 button{border:none;border-radius:16px;padding:5px 12px;font-size:.75rem;font-weight:900;cursor:pointer;}
+.y .ybtns2 .mok{background:#1f9d52;color:#fff;}
+.y .ybtns2 .mng{background:#eee;color:#666;}
+
+/* ママ用 */
+.mama{border:2px dashed #f2c4d5;}
+.mlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.note{margin-top:10px;font-size:.72rem;color:#777;background:#fdf3f7;border-radius:10px;padding:8px 11px;line-height:1.7;}
+.opencount{font-size:.72rem;color:#d84a7f;font-weight:700;margin-top:8px;}
+.footer{text-align:center;font-size:.65rem;color:#aab;margin-top:24px;}
+
+/* のびしろレーダー */
+.nobi h2{color:#0d7a8f;}
+.nobi .tabs{display:flex;gap:6px;margin-top:10px;}
+.nobi .tab{border:none;border-radius:14px;padding:6px 14px;font-family:inherit;font-weight:900;font-size:.76rem;cursor:pointer;background:#e8f3f6;color:#0d7a8f;}
+.nobi .tab.on{background:#0d7a8f;color:#fff;}
+.nobi .tab.off{opacity:.45;cursor:default;}
+.nobi .tab.off small{font-weight:700;font-size:.6rem;}
+.nobi .chartwrap{display:flex;justify-content:center;margin-top:6px;}
+.nobi .top3{margin-top:4px;}
+.nobi .trow{border:2px solid #d8ecf1;border-radius:12px;padding:9px 11px;margin-bottom:7px;cursor:pointer;}
+.nobi .trow .thead{display:flex;align-items:center;gap:8px;font-weight:900;font-size:.9rem;}
+.nobi .trow .rankb{flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:#0d7a8f;color:#fff;font-size:.78rem;display:flex;align-items:center;justify-content:center;}
+.nobi .trow:nth-child(2) .rankb{background:#3d95a8;}
+.nobi .trow:nth-child(3) .rankb{background:#6fb1c0;}
+.nobi .trow .pts{margin-left:auto;font-size:.68rem;color:#0d7a8f;font-weight:900;white-space:nowrap;}
+.nobi .trow .hint{font-size:.74rem;color:#666;margin-top:3px;padding-left:32px;line-height:1.6;}
+.nobi .trow .misses{display:none;margin-top:6px;padding-left:32px;}
+.nobi .trow.open .misses{display:block;}
+.nobi .trow .miss{font-size:.72rem;color:#555;line-height:1.7;}
+.nobi .trow .miss b{color:#c0392b;}
+.nobi .trow .miss .mtest{color:#aab;font-size:.64rem;margin-left:4px;}
+.nobi .nobinote{margin-top:6px;font-size:.66rem;color:#99a;line-height:1.6;}
+</style>
+<link rel="stylesheet" href="room/style.css?v=20261113-winter"><link rel="stylesheet" href="room/pets.css?v=20261029-pets3">
+<style>
+/* 勉強部屋をたたむ（2026-10-30） */
+#study-room #sr-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0;padding:10px 16px;border:0;border-bottom:1px solid #ded5c6;border-radius:0;background:#f4ece0;font-weight:bold;font-size:15px;cursor:pointer}
+#study-room .sr-toggle-label{font-weight:normal;font-size:13px;color:#7a6a58}
+#study-room.sr-closed .sr-clip{height:96px;overflow:hidden;position:relative;cursor:pointer}
+#study-room.sr-closed .sr-scene{transform:translateY(-42%);pointer-events:none}
+#study-room.sr-closed .sr-clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(rgba(255,250,244,0),#fffaf4)}
+#study-room.sr-closed .sp-dock,#study-room.sr-closed .sr-content{display:none}
+#study-room.sr-closed #sr-toggle{border-bottom:0}
+</style>
+
+</head>
+<body>
+
+<div class="header"><div class="wrap">
+  <div class="top">
+    <div><h1>🏠 こころのハブ</h1>
+    <div class="date" id="today"></div></div>
+    <div class="exam" id="exam"></div>
+  </div>
+  <div class="week" id="weekbadge"></div><div class="sync" id="syncbadge"></div>
+</div></div>
+
+<div class="wrap">
+<section id="study-room" class="sr-closed" aria-label="わたしの勉強部屋">
+<button id="sr-toggle" type="button" aria-expanded="false"><span>🏠 わたしの勉強部屋</span><span class="sr-toggle-label">ひらく ▾</span></button>
+<div class="sr-clip"><div class="sr-scene"><img src="room/assets/room-empty-loft.jpg" width="960" height="640" alt="木のロフトベッドと机のある勉強部屋"><div id="sr-furniture"></div><div id="sr-pets-layer"><canvas id="sp-canvas" aria-hidden="true"></canvas><button id="sp-hit-daifuku" type="button" class="sp-hit" aria-label="大福にぱたぱたしてもらう" hidden></button><button id="sp-hit-little-man" type="button" class="sp-hit" aria-label="ちっこいおっさんにぴょーんしてもらう" hidden></button></div>
+<div id="sr-season-layer"><button id="ss-character" class="ss-object ss-character" type="button" aria-label="ここあを動かす"><img id="ss-character-image" src="room/assets/character-kokoa-cafe.png" alt="緑のニットを着たここあ" draggable="false"></button></div></div></div>
+<div class="sp-controls sp-dock"><button id="sp-pause" type="button" disabled>動きをとめる</button><label><input id="sp-quiet" type="checkbox"> 動きをひかえめに</label><a href="#sr-pets">なかまを選ぶ</a></div><div class="sr-content"><h2>わたしの勉強部屋</h2><div class="ss-roam-controls"><button id="ss-roam" type="button" aria-pressed="true">うろうろをとめる</button><span>歩いたり、ひと休みしたり。つかむと止まります。</span></div><p id="sr-progress" role="status"></p><p id="sr-message"></p><button id="sr-start">今日から部屋をはじめる</button><p id="sr-error" role="alert"></p>
+<div id="sr-arrange" hidden>
+<p id="sr-arrange-note" role="status" aria-live="polite">部屋の小物をつかんで、好きな場所へ動かせます。重なった小物は下のボタンで手前に出せます。</p>
+<div id="sr-choices" aria-label="配置する小物"></div>
+
+<button id="sr-reset" type="button">元の配置に戻す</button><button id="sr-undo" type="button" disabled>ひとつ戻す</button>
+<p>最近の6個を飾ります。新しい小物が増えると一番古い小物が入れ替わり、獲得記録は残ります。「ひとつ戻す」は、この画面での直前の配置変更が対象です。</p>
+</div>
+<section id="sr-pets" aria-labelledby="sp-title">
+<div class="sp-heading"><div><p class="sp-eyebrow">おへやのなかま</p><h3 id="sp-title">いっしょに、ひとやすみ。</h3></div><span class="sp-small">タップすると動くよ</span></div>
+<p>大福はぱたぱた、おっさんはぴょーん。好きな子をおへやに呼んでね。</p>
+<p id="sp-progress" role="status" aria-live="polite"></p><p class="sp-reward-rule">スタンプ3個以上の日を数えて、大福は20日目、おっさんは27日目。連続でなくても大丈夫。これまでのがんばりも数えるよ。</p>
+<div class="sp-cards">
+<article class="sp-card"><div class="sp-portrait"><canvas id="sp-daifuku-portrait" width="192" height="192" role="img" aria-label="大福"></canvas></div><div class="sp-card-copy"><h4>大福</h4><p>Cafeから、こんにちは。</p></div><p class="sp-earned" id="sp-earned-daifuku"></p><button id="sp-show-daifuku" type="button" aria-pressed="false">おへやに呼ぶ</button><button id="sp-action-daifuku" type="button" disabled>ぱたぱたして</button></article>
+<article class="sp-card"><div class="sp-portrait"><img src="room/assets/pet-little-man.png" width="96" height="96" alt="半目と大きなひげの、ちっこいおっさん" loading="lazy"></div><div class="sp-card-copy"><h4>ちっこいおっさん</h4><p>今日も、のんびり。</p></div><p class="sp-earned" id="sp-earned-little-man"></p><button id="sp-show-little-man" type="button" aria-pressed="false">おへやに呼ぶ</button><button id="sp-action-little-man" type="button" disabled>ぴょーんして</button></article>
+</div>
+
+<p id="sp-note" role="status" aria-live="polite">普段は静かにひと休み。部屋の子か「ぱたぱたして」「ぴょーんして」をタップしてね。</p>
+<p id="sp-error" role="alert"></p>
+<details><summary>ペットの設定のバックアップ</summary><p>呼んでいる子と「動きをひかえめに」の設定を保存します。家具や服は、それぞれのバックアップから戻せます。</p><button id="sp-export" type="button">ペットの設定を保存</button><label>復元 <input id="sp-import" type="file" accept="application/json,.json"></label><button id="sp-undo" type="button" disabled>ペットの設定をひとつ戻す</button></details>
+</section>
+<div id="sr-season">
+<section id="ss-winter" class="ss-decor-collection" aria-labelledby="ss-winter-title">
+<h3 id="ss-winter-title">冬のごほうび</h3>
+<p id="ss-winter-progress" class="ss-collection-progress" role="status" aria-live="polite"></p>
+<p>11月14日から、ハンコを3個集めた日に飾りや服がひとつずつもらえるよ。</p>
+<div id="ss-winter-decor" class="ss-collection-grid" aria-label="冬の飾り"></div>
+</section>
+<section id="ss-autumn" class="ss-decor-collection" aria-labelledby="ss-autumn-title">
+<h3 id="ss-autumn-title">秋のごほうび</h3>
+<p id="ss-autumn-progress" class="ss-collection-progress" role="status" aria-live="polite"></p>
+<p>服のつぎは、おへやに秋を。ハンコ3個の日の11〜19日目に、ひとつずつもらえます。これまでのがんばりも数えるよ。</p>
+<div id="ss-autumn-decor" class="ss-collection-grid" aria-label="秋の飾り"></div>
+<p class="ss-autumn-hint">もらったら「飾る」を押してね。片づけても、またいつでも飾れます。</p>
+</section>
+
+<h3>ハロウィンのごほうび</h3>
+<p id="ss-rewards" role="status" aria-live="polite"></p>
+<p>1日にハンコ3個で、ごほうびをひとつ。連続でなくても大丈夫。10/15以降、部屋でハンコ3個を集めた日を数えます。</p>
+<p id="ss-note" role="status">ここあや飾りをつかんで動かせます。選んでから矢印ボタンでも動かせます。</p>
+<p>もらった飾りは、ボタンで出したり片づけたりできます。</p>
+<div id="ss-decor" aria-label="ハロウィンの飾り"></div>
+<section id="ss-closet" aria-labelledby="ss-closet-title">
+<h3 id="ss-closet-title">ここあのクローゼット</h3>
+<p id="ss-closet-progress" role="status" aria-live="polite"></p>
+<p>もらった服を選んでね。服はずっと使えます。</p>
+<p id="ss-wearing" role="status" aria-live="polite"></p>
+<div id="ss-clothes" aria-label="ごほうびの服"></div>
+<details id="ss-seasonal-outfit"><summary>ハロウィンの帽子とマント</summary><p>帽子とマントは、緑のニットに合わせます。</p><div id="ss-outfit" aria-label="ハロウィンの帽子とマント"><button type="button" id="ss-hat" aria-pressed="false">魔女の帽子</button><button type="button" id="ss-cape" aria-pressed="false">星の刺繍のマント</button><button type="button" id="ss-original">もとの服に戻す</button></div></details>
+</section>
+<div id="ss-move" hidden><span id="ss-selected"></span>を動かす<br><button type="button" id="ss-left" aria-label="左へ">←</button><button type="button" id="ss-up" aria-label="上へ">↑</button><button type="button" id="ss-down" aria-label="下へ">↓</button><button type="button" id="ss-right" aria-label="右へ">→</button></div>
+<button type="button" id="ss-reset">ここあと飾りを元の位置へ</button><button type="button" id="ss-undo" disabled>飾り・着せ替えをひとつ戻す</button>
+<p id="ss-error" role="alert"></p>
+<details><summary>飾りと着せ替えのバックアップ</summary><p>位置と衣装はこの端末に自動で保存します。ごほうびの獲得記録は「家具と配置のバックアップ」に含まれます。端末を変えるときは両方保存してください。</p><button type="button" id="ss-export">飾りと着せ替えを保存</button><label>復元 <input id="ss-import" type="file" accept="application/json,.json"></label></details>
+</div>
+<details><summary>家具と配置のバックアップ</summary><p>この端末だけに保存します。Safariのデータを消す前に、家具だけのバックアップを保存してください。</p><button id="sr-export">家具をファイルに保存</button><label>家具を復元 <input id="sr-import" type="file" accept="application/json,.json"></label><p>復元は同じ開始日の家具を合流し、バックアップの配置を優先します。学習記録は含みません。</p></details></div></section>
+
+  <!-- のびしろレーダー -->
+  <div class="card nobi">
+    <h2>📊 のびしろレーダー <span class="badge">外側＝拾いどころ</span></h2>
+    <div class="sub">これまでのテストで「みんなは取れたのに落とした問題」を集計。にがてじゃなくて<b>のびしろ</b>！</div>
+    <div class="tabs">
+      <button class="tab on" data-nobi="sansu">算数</button>
+      <button class="tab off" data-nobi="kokugo">国語</button>
+      <button class="tab off" data-nobi="rika">理科</button>
+    </div>
+    <div class="chartwrap" id="nobi-chart"></div>
+    <div class="top3" id="nobi-top3"></div>
+    <div class="nobinote" id="nobi-note"></div>
+  </div>
+
+  <!-- あさイチ -->
+  <div class="card am">
+    <h2>☀️ あさイチ <span class="badge">おきたらこれ</span></h2>
+    <div class="chk" id="chk-am"></div>
+    <div class="dots" id="dots-am"></div>
+  </div>
+
+  <!-- 計算マスター 写真→丸つけ -->
+  <div class="card km" id="card-km">
+    <h2>🧮 計算マスター まるつけ <span class="badge">といたら写真をおくる</span></h2>
+    <div class="sub">📷で答案をパシャ → ママとClaudeがまるつけ → ここに結果がとどくよ</div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <button class="btn orange" onclick="document.getElementById('km-cam').click()">📷 写真をとっておくる</button>
+      <button class="btn" onclick="document.getElementById('km-alb').click()">アルバムから</button>
+      <a class="btn orange" href="tools/計マス_解説.html">📖 大きい字で解説を見る</a>
+      <a class="btn gold" href="tools/計算の工夫カタログ.html">💡 計算の工夫カタログ</a>
+    </div>
+    <input type="file" accept="image/*" capture="environment" id="km-cam" hidden>
+    <input type="file" accept="image/*" multiple id="km-alb" hidden>
+    <div class="km-status" id="km-status"></div>
+    <div id="km-result"></div>
+    <div id="km-keikou"></div>
+  </div>
+
+  <!-- 塾から帰ったら -->
+  <div class="card pm">
+    <h2>🎒 じゅくから帰ったら <span class="badge">ただいまのあとに</span></h2>
+    <div class="chk" id="chk-pm"></div>
+    <div class="dots" id="dots-pm"></div>
+  </div>
+
+  <!-- 今日の四字熟語 -->
+  <div class="card yoji" id="card-yoji">
+    <h2>🍚 きょうの四字熟語 <span class="badge">クイズ2問</span></h2>
+    <div class="sub">意味を読んで、四字熟語を<b>漢字で書く</b>。書けたら「答えを見る」で答え合わせ</div>
+    <div class="progress"><div class="bar" id="yj-bar"></div></div>
+    <div class="plabel" id="yj-plabel"></div>
+    <div id="yj-list"></div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <button class="btn gold" onclick="yjShuffle()">🎲 べつの問題</button>
+      <button class="btn" id="ylist-btn" onclick="toggle('ylist')">ぜんぶ見る（37語）</button>
+    </div>
+    <div class="ylist" id="ylist"></div>
+  </div>
+
+  <!-- 理科カンペ -->
+  <div class="card naoshi" id="card-naoshi">
+    <h2>🔁 まちがい直し <span class="badge">まちがえたやつだけ</span></h2>
+    <div class="sub" id="naoshi-sub"></div>
+    <div class="progress"><div class="bar" id="naoshi-bar"></div></div>
+    <div class="plabel" id="naoshi-plabel"></div>
+    <div class="btnrow">
+      <button class="btn main" style="background:#e0533d" onclick="toggle('naoshi-list')">ひらく</button>
+      <button class="btn" id="naoshi-shuffle">🎲 べつの問題</button>
+      <button class="btn" id="naoshi-all">ぜんぶ見る</button>
+    </div>
+    <div class="qlist" id="naoshi-list"></div>
+  </div>
+
+  <div class="card rika">
+    <h2>🔬 理科カンペ <span class="badge" id="rika-week"></span></h2>
+    <div class="sub">ママが読み上げる → こころが答える → 「言えた◯」を押す。⚠はひっかけ！</div>
+    <div class="progress"><div class="bar" id="rika-bar"></div></div>
+    <div class="plabel" id="rika-plabel"></div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <button class="btn main" onclick="toggle('qlist')">25問をひらく</button>
+      <a class="btn" href="tools/理科カンペ_印刷用.html">🖨 印刷用</a>
+      <a class="btn teal" href="https://ayumi-design72.com/games/animal-bubbles/">あわのどうぶつ園</a>
+      <a class="btn indigo" href="https://ayumi-design72.com/games/pond/">ぱくぱくポンド</a>
+      <a class="btn" href="https://ayumi-design72.com/games/witch-lab/">ひかりの工房</a>
+    </div>
+    <div class="qlist" id="qlist"></div>
+  </div>
+
+  <!-- 水溶液 暗記シート（3日おきに表示） -->
+  <div class="card rika" id="suiyo-card" style="display:none;border:2px solid #c9a8ff;">
+    <h2>🧪 水溶液デー <span class="badge">3日おきミッション</span></h2>
+    <div class="sub">紙の「水溶液の暗記シート」を1回やろう！（シートはママが持ってるよ）</div>
+    <div class="chk" id="chk-suiyo"></div>
+  </div>
+
+  <!-- 漢字 -->
+  <div class="card kanji" id="card-kanji">
+    <h2>✏️ 漢字マスター <span class="badge" id="kanji-note"></span></h2>
+    <div class="sub" id="kanji-range"></div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <a class="btn blue" href="tools/漢字マスター.html?v=20261031e">漢字マスターをひらく</a>
+    </div>
+  </div>
+
+  <!-- 品詞 -->
+  <div class="card hinshi">
+    <h2>🔤 品詞</h2>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <a class="btn teal" href="tools/品詞_攻略.html">攻略（クイズ）</a>
+      <a class="btn" href="tools/品詞_説明.html">せつめい</a>
+    </div>
+  </div>
+
+  <!-- 敬語（2026-08-03 こころのリクエストで追加） -->
+  <div class="card hinshi">
+    <h2>🗣 敬語 <span class="badge">尊敬・謙譲・丁寧</span></h2>
+    <div class="sub">尊敬語＝相手を上げる／謙譲語＝自分を下げる。3回連続◯で卒業</div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <a class="btn teal" href="tools/敬語マスター.html">敬語マスターをひらく</a>
+    </div>
+  </div>
+
+  <!-- 単位換算 -->
+  <div class="card tani">
+    <h2>📏 単位換算 <span class="badge">かさ・面積・重さ</span></h2>
+    <div class="sub">まず単位ダイブで興味づけ→単位_攻略で定着、の順がおすすめ</div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <a class="btn dark" href="tools/単位ダイブ.html">🚀 単位ダイブ</a>
+      <a class="btn indigo" href="tools/単位_攻略.html">📖 単位_攻略</a>
+    </div>
+  </div>
+
+  <!-- 星座 -->
+  <div class="card seiza">
+    <h2>🌌 星座 <span class="badge">ながめる→かくす→クイズ</span></h2>
+    <div class="sub">季節の大三角と1等星。「名前をかくしてテスト」で自分で答え合わせ！</div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <a class="btn dark" href="tools/星座_暗記.html">⭐ 星座マスターをひらく</a>
+    </div>
+  </div>
+
+  <!-- 宇宙シミュレーター -->
+  <div class="card uchu">
+    <h2>🌍 自転と公転 <span class="badge">動かして納得</span></h2>
+    <div class="sub">星が1時間15°・1ヶ月30°動くわけ、月の形と月の出の時刻。ぜんぶ動かして目で見るシミュレーター</div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <a class="btn indigo" href="tools/pink-person-star-story-final.html">🌸 ピンクの人と、星の夜（全4話）</a>
+      <a class="btn indigo" href="tools/自転と公転_シミュレーター.html">🌍 シミュレーターをひらく</a>
+      <a class="btn indigo" href="tools/usagi-star-explorer/index.html">🐰 ① 体験：うさぎと星空探検</a>
+      <a class="btn dark" href="tools/星の動き_シミュレーター.html">⭐ ② 練習：星の動き①（塾技90）</a>
+    </div>
+    <div class="sub">まず「うさぎと星空探検」で、地球が回ると星が動いて見える理由を体験。次に「星の動き①」で、方角・角度・時間を練習しよう。</div>
+  </div>
+
+  <!-- 電流 -->
+  <div class="card denryu">
+    <h2>⚡ 電流 <span class="badge">流れを目で見る</span></h2>
+    <div class="sub">矢印の動きで、どの豆電球にどれだけ電流が流れるかを見る。スイッチを入れたり、ショートさせたりして確かめられる</div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <a class="btn indigo" href="tools/電流_シミュレーター.html">⚡ 電流の大きさシミュレーター</a>
+      <a class="btn dark" href="tools/電流_スイッチショート.html">🔌 スイッチ＆ショート</a>
+      <a class="btn" href="tools/電流_攻略.html">📖 電流 攻略（第34回）</a>
+    </div>
+  </div>
+
+  <!-- ママ用 -->
+  <div class="card mama">
+    <h2>👩 ママ用</h2>
+    <div class="chk" id="chk-mama"></div>
+    <div class="mlinks">
+      <a class="btn" href="tools/理科カンペ_印刷用.html">🖨 今週のカンペ印刷</a>
+      <a class="btn" href="tools/四字熟語カンペ_食事中用.html">🖨 四字熟語カンペ印刷</a>
+      <a class="btn" href="tools/単位_台本.html">🗣 単位換算の説明台本</a>
+    </div>
+    <div class="note" id="toilet-note"></div>
+    <div class="opencount" id="opencount"></div>
+  </div>
+
+  <!-- 覚える公式（2026-09-25 冷蔵庫の一覧と同じもの） -->
+  <div class="card">
+    <h2>📐 これだけは覚える公式 <span class="badge">冷蔵庫と同じ</span></h2>
+    <div class="sub">図形・n番目・割合・速さ・単位。<b>赤わく★</b>はテストで落としたもの。公式を忘れたら「なぜ？」の1行を読む</div>
+    <div class="btnrow" style="justify-content:flex-start;">
+      <a class="btn indigo" href="tools/覚える公式.html">📐 公式一覧をひらく</a>
+    </div>
+  </div>
+
+  <div class="footer">こころのハブ ｜ 毎週月曜あさに自動更新 ｜ こまったらママ→Claudeへ</div>
+</div>
+
+<script>
+// config.js / rika-week.js は毎週上書きされるので、日付をキャッシュバスターにして必ず最新を取りに行く
+(function(){
+  var v = new Date().toISOString().slice(0,10); // 同日内は同じURL＝キャッシュ活用、日が変われば必ず再取得
+  ["data/config.js","data/rika-week.js"].forEach(function(src){
+    document.write('<script src="'+src+'?v='+v+'"><\/script>');
+  });
+  // まちがい直し・のびしろレーダーは同じ日に更新することがあるので、日付では足りない。
+  // 毎回必ず取りに行く（どちらも数KBなので軽い）
+  ["data/naoshi.js","data/tests.js","data/radar.js"].forEach(function(src){
+    document.write('<script src="'+src+'?t='+Date.now()+'"><\/script>');
+  });
+})();
+</script>
+<script>
+// ===== 四字熟語データ（四字熟語カンペ_食事中用.html より移植）=====
+const YOJI = [
+{y:"自由自在",yomi:"じゆうじざい",imi:"思いどおりにあやつれること",rei:"お姉ちゃん、スマホ自由自在に使いこなすね"},
+{y:"十人十色",yomi:"じゅうにんといろ",imi:"考えや好みは人それぞれ",rei:"好きなアイスは十人十色。レオはいつもチョコ一択だけど"},
+{y:"右往左往",yomi:"うおうさおう",imi:"あわてて右に左に動き回る",rei:"ねぼうした朝、家じゅう右往左往だったね"},
+{y:"適材適所",yomi:"てきざいてきしょ",imi:"その人に合った役目につける",rei:"重いの運ぶのはレオ、字を書くのはこころ。適材適所"},
+{y:"全知全能",yomi:"ぜんちぜんのう",imi:"なんでも知っててなんでもできる",rei:"ママは全知全能じゃないから、たまに間違えるよ"},
+{y:"一石二鳥",yomi:"いっせきにちょう",imi:"一つのことで二つの得をする",rei:"散歩はレオの運動とママの気分転換で一石二鳥"},
+{y:"以心伝心",yomi:"いしんでんしん",imi:"言わなくても気持ちが通じる",rei:"おやつの時間、ママと以心伝心で目が合ったね"},
+{y:"異口同音",yomi:"いくどうおん",imi:"みんなが口をそろえて同じことを言う",rei:"「おかわり！」ってみんな異口同音だったね",cau:1},
+{y:"一進一退",yomi:"いっしんいったい",imi:"進んだりもどったり",rei:"漢字テストの点、一進一退だね（でも上向き）"},
+{y:"半信半疑",yomi:"はんしんはんぎ",imi:"半分信じて半分うたがう",rei:"「宿題もう終わった」ってレオに半信半疑"},
+{y:"油断大敵",yomi:"ゆだんたいてき",imi:"油断は思わぬ失敗のもと",rei:"簡単な計算こそ油断大敵だよ"},
+{y:"臨機応変",yomi:"りんきおうへん",imi:"その場に合わせてうまく対応する",rei:"雨なら室内遊びに。臨機応変でいこう"},
+{y:"四苦八苦",yomi:"しくはっく",imi:"とても苦労すること",rei:"二重とびに四苦八苦してたね"},
+{y:"自業自得",yomi:"じごうじとく",imi:"自分の行いの報いを自分が受ける",rei:"夜ふかしして寝ぼう、自業自得だね〜"},
+{y:"心機一転",yomi:"しんきいってん",imi:"気持ちをすっかり入れかえる",rei:"新学期、心機一転がんばろう"},
+{y:"一喜一憂",yomi:"いっきいちゆう",imi:"ちょっとのことで喜んだり心配したり",rei:"テストの点に一喜一憂しなくていいよ"},
+{y:"単刀直入",yomi:"たんとうちょくにゅう",imi:"前置きなしにいきなり本題に入る",rei:"単刀直入に言うと、おやつ食べたい"},
+{y:"千差万別",yomi:"せんさばんべつ",imi:"いろいろさまざまで同じでない",rei:"クラスの好きな教科は千差万別だね"},
+{y:"起承転結",yomi:"きしょうてんけつ",imi:"話や文章の組み立て",rei:"作文は起承転結を意識するといいよ"},
+{y:"絶体絶命",yomi:"ぜったいぜつめい",imi:"追いつめられてどうにもならない",rei:"ゲームでHP1、絶体絶命だったね",cau:1},
+{y:"公明正大",yomi:"こうめいせいだい",imi:"正しく堂々としてかくしごとがない",rei:"じゃんけんは公明正大にね"},
+{y:"一部始終",yomi:"いちぶしじゅう",imi:"はじめからおわりまで全部",rei:"ケンカの一部始終をママに報告して"},
+{y:"我田引水",yomi:"がでんいんすい",imi:"自分に都合のいいように言う・する",rei:"「ぼくは悪くない」ってレオの我田引水"},
+{y:"朝令暮改",yomi:"ちょうれいぼかい",imi:"命令や方針がころころ変わる",rei:"ママのおやつルール、朝令暮改だなぁ"},
+{y:"一心不乱",yomi:"いっしんふらん",imi:"一つのことに集中して心を乱さない",rei:"ゲームに一心不乱だね。その集中、宿題にも！"},
+{y:"喜怒哀楽",yomi:"きどあいらく",imi:"よろこび・いかり・かなしみ・たのしみ。人の感情",rei:"レオは喜怒哀楽が顔に全部出るね"},
+{y:"大器晩成",yomi:"たいきばんせい",imi:"大物は時間をかけて後から伸びる",rei:"こころは大器晩成タイプ。コツコツ伸びてる"},
+{y:"因果応報",yomi:"いんがおうほう",imi:"よい行いにはよい報い、悪い行いには悪い報い",rei:"やさしくしたら助けてもらえた。因果応報だね"},
+{y:"古今東西",yomi:"ここんとうざい",imi:"昔から今まで、どこでも。いつでもどこでも",rei:"古今東西、子どもはおやつが好きだよ"},
+{y:"老若男女",yomi:"ろうにゃくなんにょ",imi:"年より・若者・男・女、すべての人",rei:"このお祭りは老若男女みんな楽しめるね",cau:1},
+{y:"用意周到",yomi:"よういしゅうとう",imi:"準備が行き届いて手ぬかりがない",rei:"遠足の持ち物、用意周到だね"},
+{y:"試行錯誤",yomi:"しこうさくご",imi:"いろいろ試し失敗しながら答えに近づく",rei:"あやとり、試行錯誤して覚えたね"},
+{y:"多種多様",yomi:"たしゅたよう",imi:"種類が多くてさまざま",rei:"図鑑には多種多様な虫がのってるね"},
+{y:"百発百中",yomi:"ひゃっぱつひゃくちゅう",imi:"ねらいが全部当たる",rei:"こころの漢字の山かけ、最近百発百中だね"},
+{y:"七転八起",yomi:"しちてんはっき",imi:"何度失敗しても立ち上がる",rei:"なわとび、七転八起でついに跳べたね"},
+{y:"八方美人",yomi:"はっぽうびじん",imi:"だれにでもいい顔をする人",rei:"八方美人より、本音を言える方がいいよ"},
+{y:"二束三文",yomi:"にそくさんもん",imi:"数が多くても値段がとても安い",rei:"フリマで二束三文で売っちゃったね"},
+{y:"疑心暗鬼",yomi:"ぎしんあんき",imi:"うたがう心があると、なんでもないことまで怖く見えてくる",rei:"8/30の模試の物語文に出てきたやつ。女子の輪ができると『あたしのうわさ？』って思っちゃう、あの感じ"}
+];
+
+// ===== 基本 =====
+const CFG = window.HUB_CONFIG || {};
+const RIKA = window.RIKA_WEEK || {week:"", questions:[]};
+const SYNC_URL = CFG.syncUrl || "";
+const today = new Date();
+const dstr = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY = dstr(today);
+const youbi = ["日","月","火","水","木","金","土"][today.getDay()];
+
+// ===== 同期つきストレージ =====
+// shared = {キー: {v: 値, t: 更新時刻ms}}。ローカルにキャッシュしつつ、syncUrl があれば全端末で共有。
+let shared = {};
+try { shared = JSON.parse(localStorage.getItem("shared-cache") || "{}"); } catch(e){}
+let pushQueue = {}, pushTimer = null, lastSync = null;
+function cache(){ try{ localStorage.setItem("shared-cache", JSON.stringify(shared)); }catch(e){} }
+const store = {
+  get(k, def){ return (k in shared) ? shared[k].v : def; },
+  set(k, v){ shared[k] = {v: v, t: Date.now()}; cache(); queuePush(k); }
+};
+function queuePush(k){
+  if(!SYNC_URL) return;
+  pushQueue[k] = shared[k];
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(flushPush, 800);
+}
+function flushPush(){
+  if(!SYNC_URL || !Object.keys(pushQueue).length) return;
+  const body = JSON.stringify(pushQueue);
+  pushQueue = {};
+  fetch(SYNC_URL, {method:"POST", headers:{"Content-Type":"text/plain"}, body}).then(()=>{ lastSync = new Date(); syncBadge(); }).catch(()=>{});
+}
+async function syncPull(){
+  if(!SYNC_URL) return false;
+  try{
+    const r = await fetch(SYNC_URL);
+    const remote = await r.json();
+    let changed = false;
+    const localNewer = {};
+    for(const k in remote){
+      if(!(k in shared) || (remote[k].t||0) > (shared[k].t||0)){ shared[k] = remote[k]; changed = true; }
+    }
+    for(const k in shared){
+      if(!(k in remote) || (shared[k].t||0) > (remote[k].t||0)) localNewer[k] = shared[k];
+    }
+    if(Object.keys(localNewer).length){
+      fetch(SYNC_URL, {method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify(localNewer)}).catch(()=>{});
+    }
+    if(changed) cache();
+    lastSync = new Date(); syncBadge();
+    return changed;
+  }catch(e){ return false; }
+}
+function syncBadge(){
+  const el = document.getElementById("syncbadge");
+  if(!SYNC_URL){ el.textContent = "同期：未設定（この端末のみ）"; return; }
+  el.textContent = lastSync ? `同期OK ${String(lastSync.getHours()).padStart(2,"0")}:${String(lastSync.getMinutes()).padStart(2,"0")}` : "同期中…";
+}
+
+// ===== 端末ID・起動記録（共有）=====
+let dev = null;
+try{ dev = localStorage.getItem("device-id"); }catch(e){}
+if(!dev){
+  const ua = navigator.userAgent;
+  const kind = /iPad/.test(ua) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Macintosh/.test(ua) ? "Mac" : "端末";
+  dev = kind + "-" + Math.random().toString(36).slice(2,5);
+  try{ localStorage.setItem("device-id", dev); }catch(e){}
+}
+store.set(`open-${TODAY}-${dev}`, store.get(`open-${TODAY}-${dev}`, 0) + 1);
+
+// ===== ヘッダー =====
+document.getElementById("today").textContent = `${today.getMonth()+1}月${today.getDate()}日（${youbi}）`;
+// 入試までの日数（三田・関大第一とも 2027/1/16 午前。日付が変わったらここだけ書き換える）
+(function(){
+  const EXAM = new Date(2027, 0, 16);
+  const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const days = Math.round((EXAM - t0) / 86400000);
+  const el = document.getElementById("exam");
+  const w = Math.floor(days / 7), r = days % 7;
+  const wk = r === 0 ? `ちょうど${w}週` : (w > 0 ? `${w}週と${r}日` : `${r}日`);
+  el.innerHTML = days > 0 ? `<div class="l">入試まで あと</div><div class="n">${days}<small>日</small></div><div class="wk">${wk}</div>`
+               : days === 0 ? `<div class="l">きょうは</div><div class="n" style="font-size:1.1rem">入試の日</div>` : "";
+  if (days < 0) el.style.display = "none";
+})();
+document.getElementById("weekbadge").textContent = `今週のぶん：${CFG.week||RIKA.week} 生成`;
+syncBadge();
+
+// ===== チェックリスト =====
+function renderChecklist(items, mountId, dotsId){
+  const mount = document.getElementById(mountId);
+  mount.innerHTML = "";
+  (items||[]).forEach(it => {
+    const key = `chk-${TODAY}-${it.id}`;
+    const div = document.createElement("div");
+    div.className = "item" + (store.get(key,false) ? " done" : "");
+    div.innerHTML = `<div class="box">✓</div><div>${it.label}</div>`;
+    div.onclick = () => {
+      const now = !store.get(key,false);
+      store.set(key, now);
+      div.classList.toggle("done", now);
+      renderDots(items, dotsId);
+    };
+    mount.appendChild(div);
+  });
+  if(dotsId) renderDots(items, dotsId);
+}
+function renderDots(items, dotsId){
+  const el = dotsId && document.getElementById(dotsId);
+  if(!el) return;
+  let html = "";
+  for(let i=6;i>=0;i--){
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    const ds = dstr(d);
+    const all = (items||[]).length>0 && items.every(it => store.get(`chk-${ds}-${it.id}`,false));
+    html += `<div class="d${all?" on":""}"></div>`;
+  }
+  el.innerHTML = html + `<span class="lbl">← 7日間のあしあと</span>`;
+}
+
+// ===== 今日の四字熟語 =====
+// 意味を読んで四字熟語を漢字で書くクイズ。1日2問、◯が3回つづいたら卒業。
+const YJ_PERDAY = 2, YJ_GRAD = 3;
+const yjkey = y => `yoji-${y}`;
+const yjlist = document.getElementById("yj-list");
+
+function yjRender(){
+  const openW = new Set([...yjlist.querySelectorAll(".yq.open")].map(el => el.dataset.w));
+  const hintW = new Set([...yjlist.querySelectorAll(".yq.hintopen")].map(el => el.dataset.w));
+  const done = YOJI.filter(w => store.get(yjkey(w.y),0) >= YJ_GRAD).length;
+  document.getElementById("yj-bar").style.width = done/YOJI.length*100 + "%";
+
+  const yet = YOJI.filter(w => store.get(yjkey(w.y),0) < YJ_GRAD);
+  const allGrad = yet.length === 0;
+  document.getElementById("yj-plabel").textContent = allGrad
+    ? `🎓 ぜんぶ卒業！ ${YOJI.length} / ${YOJI.length}（ここからは復習モード）`
+    : `卒業 ${done} / ${YOJI.length}`;
+
+  // その日ごとに固定の並び（開き直しても同じ。🎲を押したときだけ入れ替わる）
+  const pool = allGrad ? YOJI.slice() : yet;
+  const rnd = seedRand(TODAY + "#" + store.get("yoji-shuffle",0));
+  const a = pool.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  const pick = a.slice(0, YJ_PERDAY);
+
+  yjlist.innerHTML = "";
+  pick.forEach((w,i) => {
+    const n = store.get(yjkey(w.y),0);
+    const grad = n >= YJ_GRAD;
+    // 例文の中の四字熟語そのものは伏せる（ヒントで答えが見えないように）
+    const masked = w.rei.split(w.y).join("○○○○");
+    const div = document.createElement("div");
+    div.className = "yq" + (grad?" grad":"") + (openW.has(w.y)?" open":"") + (hintW.has(w.y)?" hintopen":"");
+    div.dataset.w = w.y;
+    div.innerHTML = `
+      <span class="qno">第${i+1}問</span>${grad?'<span class="qno" style="margin-left:6px;color:#1f9d52;background:#eafaf0">🎓卒業ずみ</span>':""}
+      <div class="imi">${w.imi}</div>
+      <div class="hint">💡 ヒント：「${masked}」</div>
+      <button class="peek hintbtn">💡 ヒントを見る</button>
+      <div class="ansbox">
+        <div class="yw">${w.y}</div>
+        <div class="yy">${w.yomi}</div>
+        ${w.cau?'<div class="cau2">✍ 書きまちがい注意の語！</div>':""}
+        <div class="ybtns">
+          <button class="ybtn ok">書けた ◯</button>
+          <button class="ybtn ng">まだ ✗</button>
+          <span class="streak">${grad ? "🎓 卒業" : `れんぞく ${n}／${YJ_GRAD}`}</span>
+        </div>
+      </div>
+      <button class="peek showbtn">▼ 答えを見る</button>`;
+    div.querySelector(".hintbtn").onclick = () => div.classList.toggle("hintopen");
+    div.querySelector(".showbtn").onclick = () => div.classList.toggle("open");
+    div.querySelector(".ok").onclick = () => { store.set(yjkey(w.y), store.get(yjkey(w.y),0)+1); yjRender(); };
+    div.querySelector(".ng").onclick = () => { store.set(yjkey(w.y), 0); yjRender(); };
+    yjlist.appendChild(div);
+  });
+  ylRender();
+}
+function yjShuffle(){ store.set("yoji-shuffle", store.get("yoji-shuffle",0)+1); yjRender(); }
+
+// 四字熟語ぜんぶ（意味だけ見せる→タップで四字熟語が出る→もう一度タップでかくす）
+// 覚えた＝今日の四字熟語の「卒業」と同じ記録（yoji-◯◯ が YJ_GRAD 以上）。ここで「覚えた」を押しても卒業になる。
+const ylist = document.getElementById("ylist");
+function ylRender(){
+  const openW = new Set([...ylist.querySelectorAll(".y.open")].map(el => el.dataset.w));
+  const mem = w => store.get(yjkey(w.y),0) >= YJ_GRAD;
+  const memN = YOJI.filter(mem).length;
+  document.getElementById("ylist-btn").textContent = `ぜんぶ見る（${YOJI.length}語・覚えた${memN}）`;
+  ylist.innerHTML = `<div class="ylead">意味を読んで、四字熟語を思い出してからタップ！　🎓覚えた ${memN} / ${YOJI.length}</div>`;
+  YOJI.forEach((w,i) => {
+    const m = mem(w);
+    const div = document.createElement("div");
+    div.className = "y" + (m?" mem":"") + (openW.has(w.y)?" open":"");
+    div.dataset.w = w.y;
+    div.innerHTML = `<div class="yi"><span class="no">${i+1}.</span>${w.imi}${m?'<span class="ymark">🎓覚えた</span>':""}</div><div class="ytap">👆 タップで答え</div><div class="ya"><div class="yw">${w.y} <span style="font-size:.7rem;color:#b8860b;font-weight:400;letter-spacing:0">${w.yomi}</span>${w.cau?'<span class="cau">✍注意</span>':""}</div><div class="yd"><b>例：</b>「${w.rei}」</div><div class="ybtns2">${m
+      ? '<button class="mng">まだ覚えてない にもどす</button>'
+      : '<button class="mok">覚えた ◯</button>'}</div></div>`;
+    div.onclick = () => div.classList.toggle("open");
+    const ok = div.querySelector(".mok"), ng = div.querySelector(".mng");
+    if(ok) ok.onclick = e => { e.stopPropagation(); store.set(yjkey(w.y), YJ_GRAD); yjRender(); };
+    if(ng) ng.onclick = e => { e.stopPropagation(); store.set(yjkey(w.y), 0); yjRender(); };
+    ylist.appendChild(div);
+  });
+}
+
+// ===== 理科カンペ =====
+document.getElementById("rika-week").textContent = `${RIKA.week} の25問`;
+const qlist = document.getElementById("qlist");
+function rikaProgress(){
+  const said = RIKA.questions.filter(q => store.get(`rika-${RIKA.week}-${q.id}`,0) > 0).length;
+  document.getElementById("rika-bar").style.width = (RIKA.questions.length ? said/RIKA.questions.length*100 : 0) + "%";
+  document.getElementById("rika-plabel").textContent = `言えた ${said} / ${RIKA.questions.length}`;
+}
+function buildRika(){
+  const openIds = new Set([...qlist.querySelectorAll(".q.open")].map(el => el.dataset.id));
+  qlist.innerHTML = "";
+  RIKA.questions.forEach((q,i) => {
+    const cnt = store.get(`rika-${RIKA.week}-${q.id}`,0);
+    const div = document.createElement("div");
+    div.className = "q" + (q.trap?" trap":"") + (cnt>0?" said":"") + (openIds.has(q.id)?" open":"");
+    div.dataset.id = q.id;
+    div.innerHTML = `
+      <div class="qhead"><span class="unit">${q.unit}</span><span>${i+1}. ${q.q}</span></div>
+      <div class="ans">
+        <div class="a">${q.a}</div>
+        ${q.why ? `<div class="why"><b>なぜ？</b> ${q.why}</div>` : ""}
+        <button class="saidbtn">言えた ◯ ×${cnt}</button>
+      </div>`;
+    div.querySelector(".qhead").onclick = () => div.classList.toggle("open");
+    div.querySelector(".saidbtn").onclick = (e) => {
+      e.stopPropagation();
+      const n = store.get(`rika-${RIKA.week}-${q.id}`,0) + 1;
+      store.set(`rika-${RIKA.week}-${q.id}`, n);
+      e.target.textContent = `言えた ◯ ×${n}`;
+      div.classList.add("said");
+      rikaProgress();
+    };
+    qlist.appendChild(div);
+  });
+  rikaProgress();
+}
+
+// ===== まちがい直し（暗記系）=====
+// 週次カンペと違い「間違えたものだけ」。◯が2回連続で卒業（下に沈むだけで消えない）。×でリセット。
+const NAOSHI = window.NAOSHI || {updated:"", items:[]};
+const GRAD = NAOSHI.grad || 2;      // 卒業に必要な連続◯（data/naoshi.js の grad で変えられる）
+const PERDAY = NAOSHI.perDay || 5;  // 1日に出す数（data/naoshi.js の perDay で変えられる）
+// 🔁 忘却チェック：卒業した問題も、しばらくたったら1回もどす（1問1回の使い捨てにしない）
+// 理科カンペで7月に入れたのと同じ仕組み。数字は data/naoshi.js の reviewDays / reviewSlots で変えられる。
+const REVIEW_DAYS  = NAOSHI.reviewDays  != null ? NAOSHI.reviewDays  : 14; // 卒業から何日たったら戻すか
+const REVIEW_SLOTS = NAOSHI.reviewSlots != null ? NAOSHI.reviewSlots : 2;  // 1日に戻す数
+let reviewIds = new Set();  // きょう「ひさしぶりチェック」として出している問題
+const nlist = document.getElementById("naoshi-list");
+const nkey = id => `naoshi-${id}`;
+const nLastSeen = id => { const r = shared[nkey(id)]; return (r && r.t) ? r.t : 0; };
+let naoshiAll = false; // 「ぜんぶ見る」モードか
+
+// 文字列から決まった乱数列を作る。同じ日・同じシャッフル回数なら並びは毎回同じ
+// （＝開き直しても「きょうの5問」は変わらない。🎲を押したときだけ入れ替わる）
+function seedRand(str){
+  let h = 1779033703 ^ str.length;
+  for(let i=0;i<str.length;i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; }
+  return function(){
+    h = Math.imul(h ^ h>>>16, 2246822507);
+    h = Math.imul(h ^ h>>>13, 3266489909);
+    return ((h ^= h>>>16) >>> 0) / 4294967296;
+  };
+}
+function shuffleSeeded(arr, salt){
+  const rnd = seedRand(TODAY + "#" + store.get("naoshi-shuffle",0) + "#" + salt);
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+// 教科ごとに枠を決めて出す（国語がふえても理科が埋もれないように）
+// data/naoshi.js の perSubject で調整できる。無ければ PERDAY を教科数で山分け。
+function pickToday(yet, grd){
+  const subs = [...new Set(NAOSHI.items.map(it => it.subject))];
+  const quota = NAOSHI.perSubject || {};
+  const out = [];
+  subs.forEach(sub => {
+    const pool = yet.filter(it => it.subject === sub);
+    const n = quota[sub] != null ? quota[sub] : Math.ceil(PERDAY / subs.length);
+    out.push(...shuffleSeeded(pool, sub).slice(0, n));
+  });
+  // 🔁 卒業ぐみから「しばらく見てないもの」を REVIEW_SLOTS 問だけ戻す
+  const limit = Date.now() - REVIEW_DAYS * 86400000;
+  const stale = (grd || []).filter(it => nLastSeen(it.id) < limit);
+  reviewIds = new Set(shuffleSeeded(stale, "review").slice(0, REVIEW_SLOTS).map(it => it.id));
+  out.push(...(grd || []).filter(it => reviewIds.has(it.id)));
+  return out;
+}
+
+function buildNaoshi(){
+  const openIds = new Set([...nlist.querySelectorAll(".q.open")].map(el => el.dataset.id));
+  const total = NAOSHI.items.length;
+  const done = NAOSHI.items.filter(it => store.get(nkey(it.id),0) >= GRAD).length;
+  document.getElementById("naoshi-bar").style.width = (total ? done/total*100 : 0) + "%";
+  document.getElementById("naoshi-plabel").textContent = `卒業 ${done} / ${total}`;
+  nlist.innerHTML = "";
+  if(!total){
+    document.getElementById("naoshi-sub").textContent = "";
+    nlist.innerHTML = `<div class="empty">いまは0こ。<br>まちがえた暗記の問題がたまったらここに出るよ</div>`;
+    return;
+  }
+  const yet = NAOSHI.items.filter(it => store.get(nkey(it.id),0) < GRAD);
+  const grd = NAOSHI.items.filter(it => store.get(nkey(it.id),0) >= GRAD);
+  const pick = naoshiAll ? yet : pickToday(yet, grd);
+
+  document.getElementById("naoshi-sub").textContent = naoshiAll
+    ? `のこり ぜんぶ ${yet.length}こ（◯が${GRAD}回つづいたら卒業）`
+    : `きょうの ${pick.length}問 ／ のこり ${yet.length}こ（◯が${GRAD}回つづいたら卒業）`;
+
+  const row = (it) => {
+    const n = store.get(nkey(it.id),0);
+    const done = n >= GRAD;
+    const isReview = reviewIds.has(it.id) && !naoshiAll;
+    const div = document.createElement("div");
+    div.className = "q" + (done && !isReview ? " grad":"") + (openIds.has(it.id)?" open":"");
+    div.dataset.id = it.id;
+    div.innerHTML = `
+      <div class="qhead"><span class="unit">${it.subject}・${it.unit}</span><span>${it.q}</span>${it.src?`<span class="src">${it.src}</span>`:""}</div>
+      <div class="ans">
+        <div class="a">${it.a}</div>
+        ${it.why ? `<div class="why"><b>ポイント</b> ${it.why}</div>` : ""}
+        <div class="nbtns">
+          <button class="nbtn ok">言えた ◯</button>
+          <button class="nbtn ng">まだ ✗</button>
+          <span class="streak">${isReview ? "🔁 ひさしぶりチェック" : (done ? "🎓 卒業" : `れんぞく ${n}／${GRAD}`)}</span>
+        </div>
+      </div>`;
+    div.querySelector(".qhead").onclick = () => div.classList.toggle("open");
+    div.querySelector(".ok").onclick = (e) => {
+      e.stopPropagation();
+      store.set(nkey(it.id), store.get(nkey(it.id),0) + 1);
+      buildNaoshi();
+    };
+    div.querySelector(".ng").onclick = (e) => {
+      e.stopPropagation();
+      store.set(nkey(it.id), 0);
+      buildNaoshi();
+    };
+    return div;
+  };
+
+  if(!pick.length){
+    nlist.innerHTML = `<div class="empty">🎓 ぜんぶ卒業！<br>あたらしいまちがいが来るまでおやすみ</div>`;
+  } else {
+    // 教科ごとにまとめて、見出しをつけて出す
+    const bySub = {};
+    pick.forEach(it => (bySub[it.subject] = bySub[it.subject] || []).push(it));
+    Object.keys(bySub).forEach(sub => {
+      const yetSub = yet.filter(x => x.subject === sub).length;
+      const allSub = NAOSHI.items.filter(x => x.subject === sub).length;
+      const h = document.createElement("div");
+      h.className = "subhead";
+      h.innerHTML = `${sub === "理科" ? "🔬" : "📖"} ${sub}　<span>のこり ${yetSub} / ${allSub}</span>`;
+      nlist.appendChild(h);
+      bySub[sub].forEach(it => nlist.appendChild(row(it)));
+    });
+  }
+  // 卒業したやつは「ぜんぶ見る」のときだけ下に出す（ふだんは邪魔しない）
+  if(naoshiAll && grd.length){
+    const h = document.createElement("div");
+    h.className = "gradhead";
+    h.textContent = `🎓 卒業したやつ（${grd.length}）`;
+    nlist.appendChild(h);
+    grd.forEach(it => nlist.appendChild(row(it)));
+  }
+}
+
+document.getElementById("naoshi-shuffle").onclick = () => {
+  store.set("naoshi-shuffle", store.get("naoshi-shuffle",0) + 1);
+  naoshiAll = false;
+  document.getElementById("naoshi-all").textContent = "ぜんぶ見る";
+  buildNaoshi();
+  nlist.classList.add("open");
+};
+document.getElementById("naoshi-all").onclick = (e) => {
+  naoshiAll = !naoshiAll;
+  e.target.textContent = naoshiAll ? "きょうのぶんだけ" : "ぜんぶ見る";
+  buildNaoshi();
+  nlist.classList.add("open");
+};
+
+// ===== 計算マスター（写真アップロード＆丸つけ結果）=====
+const kmStatus = document.getElementById("km-status");
+function kmSay(msg){ kmStatus.textContent = msg; }
+
+// 写真を縮小してJPEGにする（回転もここで正しい向きに焼き直される）
+function kmShrink(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 2400;
+      const sc = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth * sc);
+      cv.height = Math.round(img.naturalHeight * sc);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL("image/jpeg", 0.85).split(",")[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("読めない写真")); };
+    img.src = url;
+  });
+}
+
+async function kmUpload(files){
+  if(!SYNC_URL){ kmSay("ママへ：同期が未設定なので写真は送れません（Claudeに相談）"); return; }
+  const list = [...files];
+  for(let i = 0; i < list.length; i++){
+    kmSay(`おくってるよ… ${i+1}/${list.length} 📤`);
+    try{
+      const data = await kmShrink(list[i]);
+      const now = new Date();
+      const hm = String(now.getHours()).padStart(2,"0") + String(now.getMinutes()).padStart(2,"0");
+      const name = `計マス_${dstr(now)}_${hm}_${Math.random().toString(36).slice(2,5)}.jpg`;
+      const r = await fetch(SYNC_URL, {method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({mode:"km-photo", name, data})});
+      const j = await r.json();
+      if(!j.ok) throw new Error("保存失敗");
+    }catch(e){
+      kmSay("うまくおくれなかった…でんぱのいい所でもう一回ためしてね");
+      return;
+    }
+  }
+  kmSay("おくれたよ！まるつけを待っててね 🎵");
+  kmRefreshInbox();
+}
+document.getElementById("km-cam").addEventListener("change", e => { if(e.target.files.length) kmUpload(e.target.files); e.target.value = ""; });
+document.getElementById("km-alb").addEventListener("change", e => { if(e.target.files.length) kmUpload(e.target.files); e.target.value = ""; });
+
+// 丸つけ待ちの枚数を表示
+async function kmRefreshInbox(){
+  if(!SYNC_URL) return;
+  try{
+    const r = await fetch(SYNC_URL + "?mode=km-inbox");
+    const list = await r.json();
+    if(Array.isArray(list) && list.length){
+      const base = kmStatus.textContent.includes("おくれたよ") ? kmStatus.textContent + "　" : "";
+      kmSay(base + `🕐 まるつけ待ち：${list.length}まい`);
+    }
+  }catch(e){}
+}
+
+// 丸つけ結果（Claudeが同期の保存庫に km-result を書き込むと、ここに出る）
+function kmRenderResult(){
+  const mount = document.getElementById("km-result");
+  const res = store.get("km-result", null);
+  kmRenderKeikou();
+  if(!res || !res.date){ mount.innerHTML = ""; return; }
+  const [y, m, d] = res.date.split("-").map(Number);
+  const marks = (res.marks || []).map(mk =>
+    `<span class="km-mark${mk.ok ? "" : " ng"}">${mk.n} ${mk.ok ? "⭕️" : "❌"}${mk.note ? `<small>${mk.note}</small>` : ""}</span>`
+  ).join("");
+  mount.innerHTML = `<div class="km-result">
+    <span class="rdate">✅ ${m}月${d}日のまるつけ</span>${res.sheet ? `<span class="rsheet">${res.sheet}</span>` : ""}
+    <div class="km-marks">${marks}</div>
+    ${res.message ? `<div class="km-msg"><b>💬 ひとこと：</b>${res.message}</div>` : ""}
+  </div>`;
+}
+
+// 間違える傾向（Claudeが km-keikou を書き込むと出る。丸つけ結果とちがって毎回上書きされず、傾向が変わったときだけ更新）
+function kmRenderKeikou(){
+  const mount = document.getElementById("km-keikou");
+  const k = store.get("km-keikou", null);
+  if(!k || !k.message){ mount.innerHTML = ""; return; }
+  const items = (k.items || []).map(t => `<li>${t}</li>`).join("");
+  mount.innerHTML = `<div class="km-keikou">
+    <div class="ktitle">🔍 こころの間違え方のくせ${k.span ? `（${k.span}）` : ""}</div>
+    <div>${k.message}</div>
+    ${items ? `<ul>${items}</ul>` : ""}
+    ${k.good ? `<div class="kgood">${k.good}</div>` : ""}
+  </div>`;
+}
+
+// ===== 漢字・ママ用 =====
+const kw = CFG.kanjiWindow || [];
+document.getElementById("kanji-range").textContent =
+  !kw.length ? "" : (kw[0]===kw[1]
+    ? `今週のぶん：回${kw[0]}（${CFG.kanjiThemes?.[kw[0]]||""}）`
+    : `今週の2回ぶん：回${kw[0]}（${CFG.kanjiThemes?.[kw[0]]||""}）＋ 回${kw[1]}（${CFG.kanjiThemes?.[kw[1]]||""}）`);
+document.getElementById("kanji-note").textContent = "2週ループ";
+document.getElementById("toilet-note").innerHTML = `🚽 今週のトイレカード：${CFG.toiletCard||"—"}`;
+
+function renderOpenCount(){
+  let todayAll = 0, wkAll = 0;
+  for(const k in shared){
+    if(!k.startsWith("open-")) continue;
+    const dt = k.slice(5,15);
+    const diff = (today - new Date(dt+"T00:00:00")) / 86400000;
+    if(dt === TODAY) todayAll += shared[k].v;
+    if(diff >= 0 && diff < 7) wkAll += shared[k].v;
+  }
+  const scope = SYNC_URL ? "全端末" : "この端末";
+  document.getElementById("opencount").textContent = `📱 ハブを開いた回数（${scope}）：今日${todayAll}回 ／ 直近7日${wkAll}回（2週間後の見直しで使う数字）`;
+}
+
+// ===== 水溶液デー（2026-07-24を起点に3日おきに表示）=====
+function renderSuiyo(){
+  const start = new Date(2026, 6, 24);
+  const diff = Math.floor((today - start) / 86400000);
+  const show = diff >= 0 && diff % 3 === 0;
+  document.getElementById("suiyo-card").style.display = show ? "" : "none";
+  if(show) renderChecklist([{id:"suiyoeki", label:"水溶液の暗記シート（紙）をやった"}], "chk-suiyo", null);
+}
+
+// ===== まとめて描画（同期で状態が変わったら再実行）=====
+function renderAll(){
+  renderSuiyo();
+  renderChecklist(CFG.checklist?.kokoro_am, "chk-am", "dots-am");
+  renderChecklist(CFG.checklist?.kokoro_pm, "chk-pm", "dots-pm");
+  renderChecklist(CFG.checklist?.ayumi, "chk-mama", null);
+  yjRender();
+  buildRika();
+  buildNaoshi();
+  kmRenderResult();
+  renderOpenCount();
+}
+renderAll();
+kmRefreshInbox();
+
+// 開きっぱなし対策：日付が変わっていたらページごと読み直す（週の25問・今日のチェック欄を最新にするため）
+function staleReload(){
+  if(dstr(new Date()) !== TODAY){ location.reload(); return true; }
+  return false;
+}
+
+// 起動時に1回同期 → 以降1分ごと＆画面に戻ってきた時
+syncPull().then(changed => { if(changed) renderAll(); });
+setInterval(() => { if(staleReload()) return; syncPull().then(c => { if(c) renderAll(); }); }, 60000);
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState !== "visible" || staleReload()) return;
+  syncPull().then(c => { if(c) renderAll(); });
+  kmRefreshInbox();
+});
+
+function toggle(id){ document.getElementById(id).classList.toggle("open"); }
+
+// ツールのリンクに日付をつけて、iPadのキャッシュに古い版が残らないようにする
+// （config.jsの読み込みと同じ方式。日が変われば必ず最新を取りに行く）
+(function(){
+  var v = new Date().toISOString().slice(0,10);
+  document.querySelectorAll('a[href^="tools/"]').forEach(function(a){
+    a.href = a.getAttribute("href") + "?v=" + v;
+  });
+})();
+</script>
+<script src="radar.js?v=20261102"></script>
+<script>
+(function(){var s=document.getElementById('study-room'),b=document.getElementById('sr-toggle'),c=s.querySelector('.sr-clip'),l=b.querySelector('.sr-toggle-label');
+function set(o){s.classList.toggle('sr-closed',!o);b.setAttribute('aria-expanded',o?'true':'false');l.textContent=o?'たたむ ▴':'ひらく ▾';try{localStorage.setItem('room-open',o?'1':'0')}catch(e){}if(o)window.dispatchEvent(new Event('resize'))}
+var o=false;try{o=localStorage.getItem('room-open')==='1'}catch(e){}set(o);
+b.addEventListener('click',function(){set(s.classList.contains('sr-closed'))});
+c.addEventListener('click',function(e){if(s.classList.contains('sr-closed')){e.preventDefault();e.stopPropagation();set(true)}},true);
+if(location.hash&&location.hash.indexOf('#s')===0&&s.querySelector(location.hash))set(true);
+})();
+</script>
+<script src="room/core.js?v=20261027-autumn2"></script>
+<script src="room/layout.js?v=20261027-autumn2"></script>
+<script src="room/device.js?v=20261027-autumn2"></script>
+<script src="room/season.js?v=20261115-rewards"></script><script src="room/ui.js?v=20261113-winter-start"></script>
+
+<script src="room/roam.js?v=20261027-autumn2"></script><script src="room/season-ui.js?v=20261115-rewards"></script><script src="room/pets.js?v=20261029-pets3"></script><script src="room/pet-motion.js?v=20261029-pets1"></script><script src="room/pet-actions.js?v=20261029-pets1"></script><script src="room/daifuku.js?v=20261029-pets1"></script><script src="room/pets-ui.js?v=20261029-pets3"></script>
+</body>
+</html>
