@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水よう液の実験室 ― 酸性・中性・アルカリ性</title>
+<style>
+:root{--bg:#0b1020;--panel:#141b33;--ink:#eef2ff;--dim:#9aa6c8;--acid:#ffd23f;--neu:#3ddc84;--alk:#3d8bff;--red:#ff5470;--line:#2a345a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1e2a55 0%,var(--bg) 60%);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;min-height:100%}
+body{padding:14px 12px 60px}
+h1{font-size:20px;margin:4px 0 2px;letter-spacing:.05em}
+.sub{color:var(--dim);font-size:13px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1 1 120px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,#2f3f86,#4b2f86);border-color:#7d8cff;box-shadow:0 0 18px #5b6cff66}
+.view{display:none}.view.on{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--dim);margin:2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:#1b2445;color:var(--ink);font-size:14px;cursor:pointer}
+.chip.on{border-color:#fff;background:#33407a;box-shadow:0 0 12px #8fa0ff88}
+.chip small{color:var(--dim)}
+/* 実験台 */
+.bench{position:relative;height:300px;border-radius:16px;background:linear-gradient(#0e1530 0%,#0e1530 70%,#2a2238 70%,#1a1526 100%);overflow:hidden;border:1px solid var(--line)}
+.lamp{position:absolute;left:50%;top:-80px;width:340px;height:340px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#fff6 0%,#fff1 40%,transparent 70%);pointer-events:none;transition:background 1s}
+.beaker{position:absolute;left:50%;bottom:62px;width:130px;height:150px;transform:translateX(-50%);border:3px solid #cfe3ffcc;border-top:none;border-radius:0 0 18px 18px;overflow:hidden;background:#ffffff08}
+.beaker:before{content:"";position:absolute;left:-10px;top:0;width:150px;height:3px;background:#cfe3ffcc}
+.liquid{position:absolute;left:0;right:0;bottom:0;height:70%;background:#cfe8ff2e;transition:background 1.6s ease,box-shadow 1.6s;}
+.liquid .shine{position:absolute;left:12px;top:8px;width:10px;height:80%;border-radius:6px;background:#ffffff22}
+.bubble{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:#ffffff55;animation:rise 2.4s linear infinite}
+@keyframes rise{to{transform:translateY(-110px);opacity:0}}
+.glow{position:absolute;left:50%;bottom:40px;width:260px;height:80px;transform:translateX(-50%);border-radius:50%;filter:blur(24px);opacity:0;transition:opacity 1.2s,background 1.2s}
+.name{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:15px;font-weight:700;white-space:nowrap;background:#0008;padding:4px 12px;border-radius:999px}
+.drop{position:absolute;left:50%;top:40px;width:12px;height:16px;margin-left:-6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0}
+.drop.fall{animation:fall .7s ease-in forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0)}100%{opacity:1;transform:translateY(150px)}}
+.pipette{position:absolute;left:50%;top:-6px;width:16px;height:56px;margin-left:-8px;border-radius:0 0 6px 6px;background:linear-gradient(#ff9fb0 0 35%,#e8f0ff 35%);opacity:0;transition:opacity .3s}
+.paper{position:absolute;left:50%;top:-140px;width:22px;height:130px;margin-left:24px;border-radius:3px;transition:top .8s cubic-bezier(.3,1.4,.6,1);overflow:hidden;box-shadow:0 2px 8px #0008}
+.paper .tip{position:absolute;left:0;right:0;bottom:0;height:0;transition:height 1.2s ease .5s}
+.ripple{position:absolute;left:50%;bottom:165px;width:10px;height:4px;margin-left:-5px;border-radius:50%;border:2px solid #fff8;opacity:0}
+.ripple.go{animation:rip .9s ease-out}
+@keyframes rip{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(9)}}
+.result{min-height:64px;font-size:16px;line-height:1.7;margin-top:10px}
+.big{font-size:22px;font-weight:800}
+.acid{color:var(--acid)}.neu{color:var(--neu)}.alk{color:var(--alk)}.bad{color:var(--red)}
+.go-btn{display:inline-block;margin-top:10px;padding:12px 22px;border-radius:14px;border:none;font-size:17px;font-weight:800;color:#0b1020;background:linear-gradient(135deg,#ffe27a,#ffb84d);cursor:pointer;box-shadow:0 4px 18px #ffb84d55}
+.go-btn:disabled{opacity:.4}
+.ghost{background:#1b2445;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+/* 図かん */
+.grid{display:grid;grid-template-columns:auto repeat(4,1fr);gap:3px;font-size:12px}
+.grid div{padding:5px 3px;border-radius:6px;text-align:center;background:#1b2445}
+.grid .h{background:none;color:var(--dim)}
+.grid .n{text-align:left;background:none}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;border:1px solid #fff4}
+/* 3つのグループ */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.three button{padding:14px 4px;border-radius:14px;border:2px solid;font-size:17px;font-weight:800;cursor:pointer;background:#141b33}
+.b-acid{border-color:var(--acid)!important;color:var(--acid)}
+.b-neu{border-color:var(--neu)!important;color:var(--neu)}
+.b-alk{border-color:var(--alk)!important;color:var(--alk)}
+.three button.sel{background:#fff1;box-shadow:0 0 16px currentColor}
+.q{font-size:18px;line-height:1.7;margin:4px 0 12px}
+.stamp{font-size:13px;color:var(--dim);margin-top:8px}
+.rule{background:#0d1430;border-left:4px solid #7d8cff;padding:10px 12px;border-radius:8px;line-height:1.8;font-size:15px}
+.tools4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tools4 button{padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:#1b2445;color:var(--ink);font-size:14px;cursor:pointer}
+.tools4 button:disabled{opacity:.35}
+.log{font-size:15px;line-height:1.9;margin-top:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td,.tbl th{border:1px solid var(--line);padding:6px;text-align:center}
+.tbl th{color:var(--dim);font-weight:400}
+.snd{position:fixed;right:10px;top:10px;background:#0008;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<button class="snd" id="snd">🔊 音あり</button>
+<h1>🧪 水よう液の実験室</h1>
+<div class="sub">酸性・中性・アルカリ性を、自分の手でたしかめる</div>
+
+<div class="tabs">
+  <button data-v="lab" class="on">① 実験台</button>
+  <button data-v="mys">② なぞのビーカー</button>
+  <button data-v="judge">③ 判断できる？</button>
+  <button data-v="sort">④ なかま分け</button>
+</div>
+
+<!-- ① 実験台 -->
+<section class="view on" id="v-lab">
+  <div class="card">
+    <div class="lbl">1. ビーカーに入れる水よう液をえらぶ</div>
+    <div class="chips" id="solChips"></div>
+  </div>
+  <div class="bench" id="bench">
+    <div class="lamp" id="lamp"></div>
+    <div class="glow" id="glow"></div>
+    <div class="pipette" id="pip"></div>
+    <div class="drop" id="drop"></div>
+    <div class="paper" id="paper"><div class="tip" id="tip"></div></div>
+    <div class="ripple" id="rip"></div>
+    <div class="beaker"><div class="liquid" id="liq"><div class="shine"></div></div></div>
+    <div class="name" id="bname">（まだ空っぽ）</div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="lbl">2. 調べる道具をえらんで、ためす</div>
+    <div class="tools4" id="labTools"></div>
+    <div class="result" id="labRes">ビーカーをえらんでから、道具をおしてね。</div>
+  </div>
+  <div class="card">
+    <div class="lbl">ためした記録（<span id="cnt">0</span> / 44）― ためすと色がうまっていく</div>
+    <div class="grid" id="zukan"></div>
+  </div>
+</section>
+
+<!-- ② なぞのビーカー -->
+<section class="view" id="v-mys">
+  <div class="card">
+    <div class="q">ラベルがはがれたビーカー。<br>道具でしらべて、<b>酸性・中性・アルカリ性</b>のどれか当てよう。<br><small style="color:var(--dim)">道具は少ないほどえらい。でも、まだ決められないのに答えると…？</small></div>
+  </div>
+  <div class="bench" id="bench2">
+    <div class="lamp"></div>
+    <div class="glow" id="glow2"></div>
+    <div class="pipette" id="pip2"></div>
+    <div class="drop" id="drop2"></div>
+    <div class="paper" id="paper2"><div class="tip" id="tip2"></div></div>
+    <div class="ripple" id="rip2"></div>
+    <div class="beaker"><div class="liquid" id="liq2"><div class="shine"></div></div></div>
+    <div class="name">？？？</div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="tools4" id="mysTools"></div>
+    <div class="log" id="mysLog"></div>
+  </div>
+  <div class="card">
+    <div class="lbl">これは何性？</div>
+    <div class="three" id="mysAns">
+      <button class="b-acid" data-k="acid">酸性</button>
+      <button class="b-neu" data-k="neu">中性</button>
+      <button class="b-alk" data-k="alk">アルカリ性</button>
+    </div>
+    <div class="result" id="mysRes"></div>
+    <button class="go-btn" id="mysNext">つぎのビーカー</button>
+    <div class="stamp" id="mysScore"></div>
+  </div>
+</section>
+
+<!-- ③ 判断できる？ -->
+<section class="view" id="v-judge">
+  <div class="card">
+    <div class="rule">
+      色が<b>変わった</b> → 1つに決まる<br>
+      色が<b>変わらなかった</b> → 2つのどちらか（決められない）
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl" id="jNo"></div>
+    <div class="q" id="jQ"></div>
+    <div class="lbl">この結果になるのは？　<b>ありえるものを全部</b>おしてから「たしかめる」</div>
+    <div class="three" id="jAns">
+      <button class="b-acid" data-k="acid">酸性</button>
+      <button class="b-neu" data-k="neu">中性</button>
+      <button class="b-alk" data-k="alk">アルカリ性</button>
+    </div>
+    <button class="go-btn" id="jCheck">たしかめる</button>
+    <div class="result" id="jRes"></div>
+    <button class="go-btn ghost" id="jNext" style="display:none">つぎ</button>
+    <div class="stamp" id="jScore"></div>
+  </div>
+  <div class="card">
+    <div class="lbl">まとめの表（おすと開く）</div>
+    <button class="go-btn ghost" id="tblBtn">表を見る</button>
+    <div id="tblBox" style="display:none;margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ④ なかま分け -->
+<section class="view" id="v-sort">
+  <div class="card">
+    <div class="lbl" id="sNo"></div>
+    <div class="q big" id="sQ"></div>
+    <div class="three" id="sAns">
+      <button class="b-acid" data-k="acid">酸性</button>
+      <button class="b-neu" data-k="neu">中性</button>
+      <button class="b-alk" data-k="alk">アルカリ性</button>
+    </div>
+    <div class="result" id="sRes"></div>
+    <button class="go-btn ghost" id="sNext" style="display:none">つぎ</button>
+    <div class="stamp" id="sScore"></div>
+  </div>
+</section>
+
+<script>
+// ===== 中身（塾のテキストの表どおり）=====
+const SOLS=[
+ {n:"塩酸",k:"acid",t:"塩化水素（気体）"},
+ {n:"炭酸水",k:"acid",t:"二酸化炭素（気体）"},
+ {n:"酢",k:"acid",t:"酢酸（液体）"},
+ {n:"ホウ酸水",k:"acid",t:"ホウ酸（固体）"},
+ {n:"食塩水",k:"neu",t:"食塩（固体）"},
+ {n:"砂糖水",k:"neu",t:"砂糖（固体）"},
+ {n:"アルコール水",k:"neu",t:"アルコール（液体）"},
+ {n:"水酸化ナトリウム水よう液",k:"alk",t:"水酸化ナトリウム（固体）"},
+ {n:"石灰水",k:"alk",t:"水酸化カルシウム（固体）"},
+ {n:"アンモニア水",k:"alk",t:"アンモニア（気体）"},
+ {n:"重そう水",k:"alk",t:"炭酸水素ナトリウム（固体）"}
+];
+const KN={acid:"酸性",neu:"中性",alk:"アルカリ性"};
+const KC={acid:"acid",neu:"neu",alk:"alk"};
+const COL={red:"#ff3b5c",blue:"#3d7bff",pink:"#ff3fa4",clear:"#cfe8ff2e",yel:"#ffd23f",grn:"#2fd47a",bl:"#2f6dff",paperR:"#e8475f",paperB:"#4f7fe8"};
+// 道具ごとの結果
+const TOOLS=[
+ {id:"rL",n:"赤色リトマス紙",type:"paper",base:"paperR",
+  res:{acid:["paperR","赤のまま"],neu:["paperR","赤のまま"],alk:["paperB","青に変わった！"]}},
+ {id:"bL",n:"青色リトマス紙",type:"paper",base:"paperB",
+  res:{acid:["paperR","赤に変わった！"],neu:["paperB","青のまま"],alk:["paperB","青のまま"]}},
+ {id:"btb",n:"BTB液",type:"drop",dc:"#3fae6a",
+  res:{acid:["yel","黄色になった"],neu:["grn","緑色になった"],alk:["bl","青色になった"]}},
+ {id:"ph",n:"フェノールフタレイン液",type:"drop",dc:"#f3f6ff",
+  res:{acid:["clear","無色のまま"],neu:["clear","無色のまま"],alk:["pink","赤色になった！"]}}
+];
+// その結果のときに「ありえる」もの
+function possible(tid,k){const t=TOOLS.find(x=>x.id==tid);const r=t.res[k][1];return ["acid","neu","alk"].filter(x=>t.res[x][1]==r);}
+
+// ===== 音 =====
+let AC=null,soundOn=localStorage.getItem("sui-snd")!=="off";
+const sndBtn=document.getElementById("snd");
+function setSnd(){sndBtn.textContent=soundOn?"🔊 音あり":"🔇 音なし"}setSnd();
+sndBtn.onclick=()=>{soundOn=!soundOn;localStorage.setItem("sui-snd",soundOn?"on":"off");setSnd()};
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
+function tone(f,dur,type="sine",vol=.15,when=0,slide=0){if(!soundOn)return;const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+when);if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+when+dur);g.gain.setValueAtTime(0,a.currentTime+when);g.gain.linearRampToValueAtTime(vol,a.currentTime+when+.01);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+when+dur);o.connect(g).connect(a.destination);o.start(a.currentTime+when);o.stop(a.currentTime+when+dur+.05)}
+const S={
+ drip(){tone(1400,.18,"sine",.18,0,500);tone(900,.12,"sine",.08,.05,400)},
+ dip(){tone(300,.25,"triangle",.08,0,180);tone(2000,.05,"sine",.03,.05)},
+ bloom(k){const base=k=="acid"?[659,784,988]:k=="alk"?[523,659,784,1047]:[587,740,880];base.forEach((f,i)=>tone(f,1.2,"sine",.07,.5+i*.12))},
+ same(){tone(330,.5,"sine",.06,.5);tone(330,.5,"sine",.05,.75)},
+ ok(){[784,988,1319].forEach((f,i)=>tone(f,.4,"triangle",.1,i*.08))},
+ ng(){tone(220,.35,"sawtooth",.05);tone(196,.4,"sawtooth",.05,.15)},
+ tap(){tone(660,.06,"square",.03)}
+};
+
+// ===== タブ =====
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tap();document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x==b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+b.dataset.v))});
+
+// ===== 実験の動き（両方のビーカーで使う）=====
+function rig(sfx){return{liq:document.getElementById("liq"+sfx),drop:document.getElementById("drop"+sfx),pip:document.getElementById("pip"+sfx),paper:document.getElementById("paper"+sfx),tip:document.getElementById("tip"+sfx),rip:document.getElementById("rip"+sfx),glow:document.getElementById("glow"+sfx)}}
+function resetRig(r){r.liq.style.background=COL.clear;r.liq.style.boxShadow="none";r.paper.style.top="-140px";r.tip.style.height="0";r.glow.style.opacity=0;r.pip.style.opacity=0;r.liq.querySelectorAll(".bubble").forEach(b=>b.remove())}
+function bubbles(r){for(let i=0;i<6;i++){const b=document.createElement("span");b.className="bubble";b.style.left=(15+Math.random()*95)+"px";b.style.animationDelay=(Math.random()*2.4)+"s";r.liq.appendChild(b)}}
+function runTool(r,tool,k,done){
+  resetRig(r);
+  const [c,txt]=tool.res[k];
+  const changed=txt.includes("変わった")||tool.type=="drop"&&c!="clear";
+  if(tool.type=="paper"){
+    r.paper.style.background=COL[tool.base];r.tip.style.background=COL[c];
+    setTimeout(()=>{r.paper.style.top="96px";S.dip()},50);
+    setTimeout(()=>{r.tip.style.height="70%";r.rip.classList.remove("go");void r.rip.offsetWidth;r.rip.classList.add("go")},700);
+    setTimeout(()=>{if(c!=tool.base){S.bloom(k);r.glow.style.background=COL[c];r.glow.style.opacity=.55}else S.same();done(txt,c!=tool.base)},1800);
+  }else{
+    r.pip.style.opacity=1;r.drop.style.background=tool.dc;
+    r.drop.classList.remove("fall");void r.drop.offsetWidth;r.drop.classList.add("fall");
+    setTimeout(()=>{S.drip();r.drop.style.opacity=0;r.drop.classList.remove("fall");r.rip.classList.remove("go");void r.rip.offsetWidth;r.rip.classList.add("go");
+      r.liq.style.background=COL[c];if(c!="clear"){r.liq.style.boxShadow="0 0 40px "+COL[c]+" inset";r.glow.style.background=COL[c];r.glow.style.opacity=.6;bubbles(r);S.bloom(k)}else S.same()},700);
+    setTimeout(()=>{r.pip.style.opacity=0;done(txt,c!="clear")},2100);
+  }
+}
+
+// ===== ① 実験台 =====
+const R1=rig(""),R2=rig("2");
+let labSol=null,busy=false;
+const tried=JSON.parse(localStorage.getItem("sui-tried")||"{}");
+const solChips=document.getElementById("solChips");
+SOLS.forEach((s,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=s.n;b.onclick=()=>{if(busy)return;S.tap();labSol=i;solChips.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x==b));document.getElementById("bname").textContent=s.n;resetRig(R1);document.getElementById("labRes").innerHTML=`<b>${s.n}</b>を入れた。とけているもの：${s.t}<br>道具をえらんでね。`};solChips.appendChild(b)});
+const labTools=document.getElementById("labTools");
+TOOLS.forEach(t=>{const b=document.createElement("button");b.textContent=t.n;b.onclick=()=>{
+  if(busy)return;if(labSol==null){document.getElementById("labRes").textContent="先にビーカーをえらんでね。";return}
+  busy=true;const s=SOLS[labSol];document.getElementById("labRes").innerHTML="…";
+  runTool(R1,t,s.k,(txt,changed)=>{busy=false;
+    const pos=possible(t.id,s.k);
+    let h=`<span class="big">${t.n}が <span class="${changed?KC[s.k]:""}">${txt}</span></span><br>`;
+    h+= pos.length==1?`→ <b class="${KC[s.k]}">${KN[s.k]}</b>だと決まる！`:`→ これだけでは <b>${pos.map(x=>KN[x]).join("か")}</b>。まだ決められない。`;
+    h+=`<br><small style="color:var(--dim)">${s.n}は <span class="${KC[s.k]}">${KN[s.k]}</span></small>`;
+    document.getElementById("labRes").innerHTML=h;
+    tried[labSol+"-"+t.id]=1;localStorage.setItem("sui-tried",JSON.stringify(tried));drawZukan();
+  });
+};labTools.appendChild(b)});
+function drawZukan(){
+  const z=document.getElementById("zukan");let h=`<div class="h"></div>`+["赤リトマス","青リトマス","BTB","フェノール"].map(x=>`<div class="h">${x}</div>`).join("");
+  let n=0;
+  SOLS.forEach((s,i)=>{h+=`<div class="n">${s.n}</div>`;TOOLS.forEach(t=>{if(tried[i+"-"+t.id]){n++;const [c,txt]=t.res[s.k];h+=`<div><span class="sw" style="background:${COL[c]}"></span><br>${txt.replace("に変わった！","").replace("になった","").replace("！","")}</div>`}else h+=`<div style="opacity:.35">？</div>`})});
+  z.innerHTML=h;document.getElementById("cnt").textContent=n;
+}
+drawZukan();
+
+// ===== ② なぞのビーカー =====
+let mys=null,mysUsed=[],mysDone=false;
+const ms=JSON.parse(localStorage.getItem("sui-mys")||'{"ok":0,"perfect":0,"n":0}');
+function newMys(){mys=SOLS[Math.floor(Math.random()*SOLS.length)];mysUsed=[];mysDone=false;resetRig(R2);
+  document.getElementById("mysLog").innerHTML="";document.getElementById("mysRes").innerHTML="";
+  document.querySelectorAll("#mysTools button").forEach(b=>b.disabled=false);
+  document.querySelectorAll("#mysAns button").forEach(b=>b.classList.remove("sel"));
+  document.getElementById("mysScore").textContent=`当てた ${ms.ok} / ${ms.n}　（ちゃんと決めてから当てた ${ms.perfect}）`}
+const mysTools=document.getElementById("mysTools");
+TOOLS.forEach(t=>{const b=document.createElement("button");b.textContent=t.n;b.onclick=()=>{
+  if(busy||mysDone)return;busy=true;b.disabled=true;
+  runTool(R2,t,mys.k,(txt,changed)=>{busy=false;mysUsed.push(t.id);
+    document.getElementById("mysLog").innerHTML+=`・${t.n} → <b>${txt}</b><br>`;});
+};mysTools.appendChild(b)});
+function stillPossible(){let p=["acid","neu","alk"];mysUsed.forEach(id=>{const q=possible(id,mys.k);p=p.filter(x=>q.includes(x))});return p}
+document.querySelectorAll("#mysAns button").forEach(b=>b.onclick=()=>{
+  if(busy||mysDone)return;if(!mysUsed.length){document.getElementById("mysRes").textContent="まず1つ、道具でしらべてみよう。";return}
+  mysDone=true;b.classList.add("sel");const k=b.dataset.k,p=stillPossible();ms.n++;
+  let h="";
+  if(k==mys.k){ms.ok++;
+    if(p.length==1){ms.perfect++;S.ok();h=`<span class="big ${KC[k]}">正解！ ${mys.n}（${KN[k]}）</span><br>しらべた結果で、ちゃんと1つに決まっていた。道具 ${mysUsed.length}こ。`}
+    else{S.same();h=`<span class="big">当たり…でも</span><br>この結果だけでは <b>${p.map(x=>KN[x]).join("か")}</b> のどちらもありえた。<b>色が変わらなかった道具</b>だけでは決められないよ。<br>正体：${mys.n}（<span class="${KC[mys.k]}">${KN[mys.k]}</span>）`}
+  }else{S.ng();
+    h=`<span class="big bad">ざんねん</span>　正体は ${mys.n}（<span class="${KC[mys.k]}">${KN[mys.k]}</span>）<br>`;
+    h+= p.includes(k)?`この結果だけなら ${p.map(x=>KN[x]).join("か")} のどちらもありえた。もう1つ道具を使えば決められたよ。`:`しらべた結果を見ると、${KN[k]}はありえなかった。もう一度ログを見てみよう。`}
+  document.getElementById("mysRes").innerHTML=h;localStorage.setItem("sui-mys",JSON.stringify(ms));
+  document.getElementById("mysScore").textContent=`当てた ${ms.ok} / ${ms.n}　（ちゃんと決めてから当てた ${ms.perfect}）`;
+});
+document.getElementById("mysNext").onclick=()=>{if(busy)return;S.tap();newMys()};
+newMys();
+
+// ===== ③ 判断できる？ =====
+// テストの文の形（12/6 育成テスト11 理科3番(2)）
+const JQ=[];
+TOOLS.forEach(t=>{const seen={};["acid","neu","alk"].forEach(k=>{const txt=t.res[k][1];if(seen[txt])return;seen[txt]=1;JQ.push({t,txt,ans:possible(t.id,k)})})});
+// JQ は9問：赤リトマス2・青リトマス2・BTB3・フェノール2
+let jOrder=[],jI=0,jSel=new Set(),jDone=false;
+const js=JSON.parse(localStorage.getItem("sui-judge")||'{"ok":0,"n":0}');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function jStart(){jOrder=shuffle([...JQ.keys()]);jI=0;jShow()}
+function jShow(){const q=JQ[jOrder[jI]];jSel.clear();jDone=false;
+  document.getElementById("jNo").textContent=`${jI+1} / ${JQ.length}`;
+  document.getElementById("jQ").innerHTML=`ある水よう液に<b>${q.t.n}</b>${q.t.type=="paper"?"をつけた":"をたらした"}とき、<br><b class="big">${q.txt.replace("！","")}</b>。`;
+  document.querySelectorAll("#jAns button").forEach(b=>b.classList.remove("sel"));
+  document.getElementById("jRes").innerHTML="";document.getElementById("jNext").style.display="none";document.getElementById("jCheck").style.display="";
+  document.getElementById("jScore").textContent=`ここまで ${js.ok} / ${js.n} 正解`}
+document.querySelectorAll("#jAns button").forEach(b=>b.onclick=()=>{if(jDone)return;S.tap();const k=b.dataset.k;jSel.has(k)?jSel.delete(k):jSel.add(k);b.classList.toggle("sel")});
+document.getElementById("jCheck").onclick=()=>{
+  if(jDone)return;if(!jSel.size){document.getElementById("jRes").textContent="1つ以上おしてね。";return}
+  jDone=true;const q=JQ[jOrder[jI]];const ok=q.ans.length==jSel.size&&q.ans.every(x=>jSel.has(x));js.n++;if(ok)js.ok++;localStorage.setItem("sui-judge",JSON.stringify(js));
+  const ansTxt=q.ans.map(x=>`<b class="${KC[x]}">${KN[x]}</b>`).join(" か ");
+  let h=ok?`<span class="big">⭕ 正解</span>　`:`<span class="big bad">✖</span>　`;
+  h+=`答え：${ansTxt}<br>`;
+  if(q.ans.length==1)h+=`色が<b>変わった</b>（または1つだけの色）→ <b class="${KC[q.ans[0]]}">${KN[q.ans[0]]}と判断できる</b>。`;
+  else{const no=["acid","neu","alk"].find(x=>!q.ans.includes(x));h+=`わかるのは「<b>${KN[no]}ではない</b>」ことだけ。<br>→ ${q.ans.map(x=>KN[x]).join("とも")}とも<b>決められない</b>（テストで「〜と判断できるもの」をえらぶときは、えらばない）。`}
+  ok?S.ok():S.ng();
+  document.getElementById("jRes").innerHTML=h;document.getElementById("jCheck").style.display="none";
+  document.getElementById("jNext").style.display="";document.getElementById("jNext").textContent=jI+1<JQ.length?"つぎ":"もう一周";
+  document.getElementById("jScore").textContent=`ここまで ${js.ok} / ${js.n} 正解`};
+document.getElementById("jNext").onclick=()=>{S.tap();jI++;if(jI>=JQ.length)jStart();else jShow()};
+jStart();
+document.getElementById("tblBtn").onclick=()=>{const box=document.getElementById("tblBox");if(box.style.display=="none"){
+  let h=`<table class="tbl"><tr><th></th><th class="acid">酸性</th><th class="neu">中性</th><th class="alk">アルカリ性</th></tr>`;
+  TOOLS.forEach(t=>{h+=`<tr><th>${t.n}</th>`+["acid","neu","alk"].map(k=>{const [c,txt]=t.res[k];const ch=t.type=="paper"?c!=t.base:c!="clear";return `<td style="${ch?'font-weight:800':''}"><span class="sw" style="background:${COL[c]}"></span> ${txt.replace("！","")}</td>`}).join("")+"</tr>"});
+  h+=`</table><div class="stamp">太字＝色が変わる（その1つに決まる）</div>`;box.innerHTML=h;box.style.display="block"}else box.style.display="none"};
+
+// ===== ④ なかま分け =====
+let sOrder=[],sI=0,sDone=false;const ss=JSON.parse(localStorage.getItem("sui-sort")||'{"ok":0,"n":0}');
+function sStart(){sOrder=shuffle([...SOLS.keys()]);sI=0;sShow()}
+function sShow(){sDone=false;const s=SOLS[sOrder[sI]];document.getElementById("sNo").textContent=`${sI+1} / ${SOLS.length}`;document.getElementById("sQ").textContent=s.n;document.getElementById("sRes").innerHTML="";document.getElementById("sNext").style.display="none";document.querySelectorAll("#sAns button").forEach(b=>b.classList.remove("sel"));document.getElementById("sScore").textContent=`ここまで ${ss.ok} / ${ss.n} 正解`}
+document.querySelectorAll("#sAns button").forEach(b=>b.onclick=()=>{if(sDone)return;sDone=true;b.classList.add("sel");const s=SOLS[sOrder[sI]],ok=b.dataset.k==s.k;ss.n++;if(ok)ss.ok++;localStorage.setItem("sui-sort",JSON.stringify(ss));ok?S.ok():S.ng();
+  const ex={acid:"青色リトマス紙を赤に・BTB液を黄色に",neu:"リトマス紙はどちらも変わらない・BTB液は緑",alk:"赤色リトマス紙を青に・BTB液を青に・フェノールフタレイン液を赤に"}[s.k];
+  document.getElementById("sRes").innerHTML=(ok?`<span class="big">⭕</span> `:`<span class="big bad">✖</span> `)+`${s.n}は <b class="${KC[s.k]}">${KN[s.k]}</b><br><small style="color:var(--dim)">とけているもの：${s.t}<br>${ex}</small>`;
+  document.getElementById("sNext").style.display="";document.getElementById("sNext").textContent=sI+1<SOLS.length?"つぎ":"もう一周";document.getElementById("sScore").textContent=`ここまで ${ss.ok} / ${ss.n} 正解`});
+document.getElementById("sNext").onclick=()=>{S.tap();sI++;if(sI>=SOLS.length)sStart();else sShow()};
+sStart();
+</script>
+</body>
+</html>
