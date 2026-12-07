@@ -71,6 +71,7 @@ h1{font-size:20px;margin:4px 0 2px;letter-spacing:.05em}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl td,.tbl th{border:1px solid var(--line);padding:6px;text-align:center}
 .tbl th{color:var(--dim);font-weight:400}
+.reset{margin-top:10px;padding:8px 14px;border-radius:10px;border:1px solid #5a3a4a;background:#2a1626;color:#ffb3c4;font-size:14px;cursor:pointer}
 .snd{position:fixed;right:10px;top:10px;background:#0008;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer}
 </style>
 </head>
@@ -110,6 +111,7 @@ h1{font-size:20px;margin:4px 0 2px;letter-spacing:.05em}
   <div class="card">
     <div class="lbl">ためした記録（<span id="cnt">0</span> / 44）― ためすと色がうまっていく</div>
     <div class="grid" id="zukan"></div>
+    <button class="reset" data-r="lab">↺ 最初から（記録を消す）</button>
   </div>
 </section>
 
@@ -142,6 +144,7 @@ h1{font-size:20px;margin:4px 0 2px;letter-spacing:.05em}
     <div class="result" id="mysRes"></div>
     <button class="go-btn" id="mysNext">つぎのビーカー</button>
     <div class="stamp" id="mysScore"></div>
+    <button class="reset" data-r="mys">↺ 最初から</button>
   </div>
 </section>
 
@@ -166,6 +169,7 @@ h1{font-size:20px;margin:4px 0 2px;letter-spacing:.05em}
     <div class="result" id="jRes"></div>
     <button class="go-btn ghost" id="jNext" style="display:none">つぎ</button>
     <div class="stamp" id="jScore"></div>
+    <button class="reset" data-r="judge">↺ 最初から</button>
   </div>
   <div class="card">
     <div class="lbl">まとめの表（おすと開く）</div>
@@ -187,6 +191,7 @@ h1{font-size:20px;margin:4px 0 2px;letter-spacing:.05em}
     <div class="result" id="sRes"></div>
     <button class="go-btn ghost" id="sNext" style="display:none">つぎ</button>
     <div class="stamp" id="sScore"></div>
+    <button class="reset" data-r="sort">↺ 最初から</button>
   </div>
 </section>
 
@@ -367,6 +372,14 @@ document.querySelectorAll("#sAns button").forEach(b=>b.onclick=()=>{if(sDone)ret
   document.getElementById("sNext").style.display="";document.getElementById("sNext").textContent=sI+1<SOLS.length?"つぎ":"もう一周";document.getElementById("sScore").textContent=`ここまで ${ss.ok} / ${ss.n} 正解`});
 document.getElementById("sNext").onclick=()=>{S.tap();sI++;if(sI>=SOLS.length)sStart();else sShow()};
 sStart();
+
+// ===== 最初から =====
+document.querySelectorAll(".reset").forEach(b=>b.onclick=()=>{if(busy)return;S.tap();const r=b.dataset.r;
+  if(r=="lab"){for(const k in tried)delete tried[k];localStorage.removeItem("sui-tried");labSol=null;solChips.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));document.getElementById("bname").textContent="（まだ空っぽ）";resetRig(R1);document.getElementById("labRes").textContent="ビーカーをえらんでから、道具をおしてね。";drawZukan()}
+  if(r=="mys"){ms.ok=0;ms.perfect=0;ms.n=0;localStorage.removeItem("sui-mys");newMys()}
+  if(r=="judge"){js.ok=0;js.n=0;localStorage.removeItem("sui-judge");jStart()}
+  if(r=="sort"){ss.ok=0;ss.n=0;localStorage.removeItem("sui-sort");sStart()}
+});
 </script>
 </body>
 </html>
