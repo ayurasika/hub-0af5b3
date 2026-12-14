@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岩石の暗記シート ― 火成岩とたい積岩</title>
+<style>
+:root{--panel:#fff;--ink:#2a211d;--dim:#75665e;--line:#d9ccc2;--ok:#2f9e63;--ng:#d8455a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#f5efe8;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;min-height:100%}
+body{padding:14px 12px 60px;max-width:820px;margin:0 auto}
+h1{font-size:21px;margin:4px 90px 2px 0}
+.sub{color:var(--dim);font-size:13px;margin-bottom:12px}
+button{font-family:inherit;color:var(--ink);cursor:pointer}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1 1 88px;padding:11px 4px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:700}
+.tabs button.on{background:#a8381c;border-color:#a8381c;color:#fff}
+.view{display:none}.view.on{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.lbl{font-size:14px;color:var(--dim);margin:2px 0 8px;line-height:1.6}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick button{padding:12px 4px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:15px;font-weight:700;line-height:1.5}
+.pick button small{font-weight:400;color:var(--dim);font-size:12px}
+.pick button.sel{border-color:#a8381c;background:#fdeee6}
+.dot{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 6px;border:1px solid #fff5}
+.where{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.where button{color:#fff;padding:16px 6px;border-radius:14px;border:none;font-size:16px;font-weight:800;line-height:1.5}
+.where button:disabled{opacity:.35}
+.w-up{background:linear-gradient(160deg,#ff9a3c,#c9301c)}
+.w-dn{background:linear-gradient(160deg,#7a2c4c,#35142c)}
+.go{padding:12px 20px;border-radius:14px;border:none;font-size:16px;font-weight:800;background:linear-gradient(135deg,#ffcf7a,#ff9a4a);color:#2a1208;margin:8px 6px 0 0}
+.go.sub2{background:#35262d;color:var(--ink);border:1px solid var(--line)}
+.snd{position:absolute;right:10px;top:10px;z-index:20;background:#000a;color:#fff;border:1px solid #fff5;border-radius:999px;padding:7px 11px;font-size:13px}
+.stg .snd{position:fixed}
+/* 体験の画面 */
+#stage{--ink:#fff3e6;--dim:#c0a79c;--line:#4a333a;color:var(--ink);position:fixed;inset:0;z-index:10;background:#000;display:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage.on{display:block}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#cap{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:22px;font-weight:800;line-height:1.7;text-shadow:0 2px 12px #000,0 0 4px #000;padding:0 16px;pointer-events:none}
+#cap:not(:empty) span{display:inline-block;background:#0008;border-radius:18px;padding:8px 20px}
+#cap small{font-size:15px;font-weight:500}
+#hold{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:132px;height:132px;border-radius:50%;border:3px solid #fff;background:#0007;font-size:17px;font-weight:800;line-height:1.5;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#hold.on{display:block;animation:pulse 1.6s infinite}
+#hold.down{background:#ffffff44;animation:none}
+@keyframes pulse{50%{box-shadow:0 0 0 18px #ffffff18}}
+#quit,#hold{color:#fff}
+#quit{position:absolute;left:10px;top:10px;background:#000a;border:1px solid #fff5;border-radius:999px;padding:8px 14px;font-size:14px}
+#res{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:linear-gradient(transparent,#100a0ef0 14%);padding:44px 18px 22px;display:none;touch-action:auto}
+#res.on{display:block;animation:up .8s}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1}}
+#res .in{max-width:620px;margin:0 auto}
+#res h2{margin:0;font-size:30px}
+#res h2 small{font-size:15px;font-weight:500;color:var(--dim)}
+.facts{font-size:16px;line-height:1.85;margin:6px 0}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin:4px 4px 2px 0;background:#4a2a2a}
+.tag.f{background:#a8381c}.tag.d{background:#7a2c5c}.tag.s{background:#1f6488}
+/* 表 */
+.tb{display:grid;grid-template-columns:72px repeat(3,1fr);gap:6px;align-items:stretch}
+.tb .h{font-size:13px;color:var(--dim);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.4}
+.cell{border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px 3px;font-size:14px;font-weight:700;text-align:center;min-height:56px}
+.cell canvas{display:block;width:100%;max-width:110px;aspect-ratio:1;border-radius:10px;margin:0 auto 4px}
+.cell.no{opacity:.6}
+.cell .q{display:flex;width:100%;max-width:110px;aspect-ratio:1;border-radius:10px;margin:0 auto 4px;align-items:center;justify-content:center;background:#eee;font-size:28px;color:#999}
+.cell.good{border-color:var(--ok);background:#dff5e8}.cell.bad{border-color:var(--ng);background:#fde3e6}
+.sed{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#lens{display:block;width:min(70vw,300px);aspect-ratio:1;border-radius:50%;margin:4px auto 12px;border:10px solid #c9a36a;box-shadow:0 0 0 3px #6b4a22,0 10px 40px #000a}
+.ques{font-size:18px;line-height:1.7;margin:4px 0 12px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opts button{padding:13px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:16px;text-align:left;line-height:1.5}
+.opts button.good{border-color:var(--ok);background:#dff5e8}.opts button.bad{border-color:var(--ng);background:#fde3e6}
+.ans{font-size:16px;line-height:1.8;margin-top:10px}
+.ans b.o{color:var(--ok);font-size:20px}.ans b.x{color:var(--ng);font-size:20px}
+.bar{height:8px;border-radius:9px;background:#eadfd6;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3c,#ffd27a);transition:width .5s}
+.goro{font-size:17px;line-height:2}
+.goro b{color:#c0341a;font-size:20px}
+#train{width:100%;display:block;border-radius:12px;background:linear-gradient(#9fd4f2,#e6f5fb 70%,#8aa86c 70%)}
+#train .run{animation:run 5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes run{from{transform:translateX(460px)}to{transform:translateX(0)}}
+#train .hair{animation:hair 1.2s 4.6s both;transform-origin:0 100%;transform-box:fill-box}
+@keyframes hair{from{transform:scaleY(3)}to{transform:scaleY(1)}}
+/* 暗記シート */
+.ctl{position:sticky;top:0;z-index:5;background:#f5efe8;padding:8px 0;margin-bottom:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ctl button{padding:11px 2px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:700;line-height:1.35}
+.ctl button.on{background:#ffe9a8;border-color:#d9a400}
+.sh h2{font-size:17px;margin:0 0 8px;padding-left:9px;border-left:6px solid #a8381c;line-height:1.4}
+.sh table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sh th,.sh td{border:1px solid var(--line);padding:7px 5px;font-size:15px;line-height:1.6;text-align:center;vertical-align:middle}
+.sh th{background:#f6eae0;font-size:14px}
+.sh td.l{text-align:left}
+.sh canvas{display:block;width:100%;max-width:120px;aspect-ratio:1;border-radius:8px;margin:0 auto 4px}
+.tree{--w:56px;--k:#8a6a5a}
+.nd{border:2px solid #a8381c;border-radius:12px;background:#fff;padding:7px 5px;text-align:center;font-size:14px;line-height:1.6}
+.nd .nm{display:block;font-size:20px}.nd .ln{border-top:1px dashed var(--line);margin:5px 0 2px;padding-top:4px}
+.nd.top{width:min(100%,290px);margin:0 auto;background:#fdeee6}.nd.up{background:#fff4ea}.nd.dn{background:#f7ecf3;border-color:#7a2c5c}.nd.sea{background:#e9f4fa;border-color:#1f6488}
+.fork{position:relative;height:28px;margin:0 calc((100% - var(--w))/4)}
+.fork:before{content:"";position:absolute;left:50%;top:0;height:14px;border-left:3px solid var(--k);margin-left:-1.5px}
+.fork:after{content:"";position:absolute;left:-1.5px;right:-1.5px;top:13px;bottom:0;border:3px solid var(--k);border-bottom:none;border-radius:8px 8px 0 0}
+.g3{display:grid;grid-template-columns:minmax(0,1fr) var(--w) minmax(0,1fr)}
+.rk>div{text-align:center;font-size:16px}.rk>div:not(.co):before{content:"";display:block;height:14px;width:0;border-left:3px solid var(--k);margin:0 auto}
+.rk .co{align-self:center;font-size:14px;line-height:1.4}.rk canvas{max-width:104px!important}
+.sh td.pic{width:78px}.sh th.pic{width:78px}
+.sh ruby rt{font-size:10px;font-weight:500}
+.m{font:inherit;font-weight:800;color:#b3261e;background:none;border:none;border-radius:6px;padding:1px 4px;margin:0;line-height:1.5;text-align:inherit}
+.m.hid{background:#f3c84b;color:transparent}.m.hid rt{color:transparent}
+.said{margin-top:9px;padding:10px 14px;border-radius:10px;border:2px solid var(--ok);background:#fff;color:#1f7a49;font-size:14px;font-weight:700}
+.said small{color:var(--dim);font-weight:500}
+.prt{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px}
+@media print{*{animation:none!important}@page{size:A4;margin:9mm}html,body{background:#fff;padding:0;max-width:none}.snd,.tabs,.ctl,.said,.prt,.sub,#v-quiz,#v-len,#v-make,#stage{display:none!important}#v-sheet{display:block!important}h1{font-size:16px}.card{border:none;padding:0;margin-bottom:6px;break-inside:avoid}.sh h2{font-size:13px;margin-bottom:3px}.sh th,.sh td{font-size:11px;padding:1.5px 3px;line-height:1.3}.m{padding:0 3px;line-height:1.3}.sh canvas{max-width:44px;margin-bottom:0}.sh td.pic canvas{max-width:27px}.sh ruby rt{font-size:6.5px}.nd{font-size:11px;padding:2px 4px;line-height:1.35}.nd .nm{font-size:14px}.nd .ln{margin:2px 0 1px;padding-top:2px}.fork{height:16px}.fork:before{height:8px}.fork:after{top:7px}.rk>div{font-size:11.5px}.rk .co{font-size:11px}.rk>div:not(.co):before{height:6px}.rk canvas{max-width:46px!important}.nd,.fork:before,.fork:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}#train{display:none}.goro{font-size:12px;line-height:1.6}.goro b{font-size:13px}.sh canvas,.sh th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.m,.m.hid,.m rt,.m.hid rt{color:#FFD833!important;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:500px){.tabs{gap:4px}.tabs button{flex:1 1 70px;font-size:13px;padding:11px 1px}.sh ruby rt{font-size:8px}.sh th,.sh td{font-size:14px;padding:6px 3px}.sh td.pic,.sh th.pic{width:62px}.ctl button{font-size:13px}#cap{font-size:18px}#cap small{font-size:14px}}
+</style>
+</head>
+<body>
+<button class="snd" id="snd"></button>
+<h1>🪨 岩石の暗記シート</h1>
+<div class="sub">黄色い所の名前を言う → おして答え合わせ</div>
+
+<div class="tabs">
+  <button data-v="sheet" class="on">📄 暗記シート</button>
+  <button data-v="quiz">❓ クイズ</button>
+  <button data-v="len">🔍 ルーペ</button>
+  <button data-v="make">🌋 つくる</button>
+</div>
+
+<section class="view on" id="v-sheet">
+  <div class="ctl" id="ctl">
+    <button data-m="0">ぜんぶ<br>見る</button>
+    <button data-m="n">名前を<br>かくす</button>
+    <button data-m="f">特ちょうを<br>かくす</button>
+    <button data-m="a">ぜんぶ<br>かくす</button>
+  </div>
+  <div id="sheet"></div>
+  <button class="prt" id="prt">🖨 印刷する（赤シート用）</button>
+</section>
+
+<section class="view" id="v-make">
+  <div class="lbl"><b>火成岩</b>　マグマを冷やしてつくる</div>
+  <div class="card">
+    <div class="lbl">1. どのマグマにする？</div>
+    <div class="pick" id="magPick">
+      <button data-c="0"><span class="dot" style="background:#e9dfd2"></span>白っぽい岩になる<br><small>ねばり気が強い</small></button>
+      <button data-c="1"><span class="dot" style="background:#8f8d88"></span>中間<br><small>まんなか</small></button>
+      <button data-c="2"><span class="dot" style="background:#2c2d31"></span>黒っぽい岩になる<br><small>ねばり気が弱い</small></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl">2. どこで冷やす？　同じマグマでも、場所でちがう岩石になる</div>
+    <div class="where">
+      <button class="w-up" data-w="up" disabled>🌋 地表へ<br>ふき出す</button>
+      <button class="w-dn" data-w="dn" disabled>🕯 地下深くに<br>とどまる</button>
+    </div>
+  </div>
+  <div class="lbl" id="magCnt"></div>
+  <div class="lbl" style="margin-top:20px"><b>たい積岩</b>　積もらせてつくる</div>
+  <div class="card">
+    <div class="lbl">何を積もらせる？　えらぶと、その場所までしずんでいく</div>
+    <div class="pick" id="seaPick">
+      <button data-r="reki">🪨<br>小石<br><small>川が運んだ</small></button>
+      <button data-r="suna">🏖<br>砂<br><small>川が運んだ</small></button>
+      <button data-r="dei">🏺<br>ねん土<br><small>川が運んだ</small></button>
+      <button data-r="gyou">🌫<br>火山灰<br><small>空からふる</small></button>
+      <button data-r="sek">🐚<br>サンゴや貝<br><small>生き物の死がい</small></button>
+      <button data-r="cha">✨<br>ホウサンチュウ<br><small>小さな生き物の死がい</small></button>
+    </div>
+  </div>
+  <div class="lbl" id="seaCnt"></div>
+</section>
+
+<section class="view" id="v-len">
+  <div class="card">
+    <div class="lbl">ルーペで見えた岩石はどれ？<br>先に<b>粒の大きさ</b>で段をえらぶ → 次に<b>色</b>で列をえらぶ</div>
+    <canvas id="lens" width="300" height="300"></canvas>
+    <div class="tb" id="lenTb"></div>
+    <div class="ans" id="lenAns"></div>
+    <button class="go" id="lenNext" style="display:none">つぎの岩石</button>
+  </div>
+</section>
+
+<section class="view" id="v-quiz">
+  <div class="card">
+    <div class="lbl" id="qNo"></div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div class="ques" id="qQ"></div>
+    <div class="opts" id="qO"></div>
+    <div class="ans" id="qA"></div>
+    <button class="go" id="qNext" style="display:none">つぎ</button>
+  </div>
+</section>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="cap"></div>
+  <button id="hold"></button>
+  <div id="res"><div class="in" id="resIn"></div></div>
+  <button id="quit">✕ もどる</button>
+</div>
+
+<!-- 記録の送り先。なくても動く -->
+<script src="../data/config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// ===== 中身（出どころ：ステージⅤ第1回テキストから作った 復習プール.json の k21、塾技97・模試の直し naoshi.js）=====
+const ROCK={
+ ryu:{n:"流紋岩",y:"りゅうもんがん",g:"火山岩",c:0,f:["マグマが<b>地表近くで急に</b>冷えた","大きい粒のまわりを、<b>とても細かい粒</b>がうめている（<b>斑状</b>組織）","色は<b>白っぽい</b>"]},
+ an:{n:"安山岩",y:"あんざんがん",g:"火山岩",c:1,f:["マグマが<b>地表近くで急に</b>冷えた","大きい粒のまわりを、<b>とても細かい粒</b>がうめている（<b>斑状</b>組織）","色は<b>灰色（中間）</b>"]},
+ gen:{n:"玄武岩",y:"げんぶがん",g:"火山岩",c:2,f:["マグマが<b>地表近くで急に</b>冷えた","大きい粒のまわりを、<b>とても細かい粒</b>がうめている（<b>斑状</b>組織）","色は<b>黒っぽい</b>"]},
+ kako:{n:"花こう岩",y:"かこうがん",g:"深成岩",c:0,f:["マグマが<b>地下深くでゆっくり</b>冷えた","<b>大きな粒がぎっしり</b>、大きさがそろっている（<b>等粒状</b>組織）","色は<b>白っぽい</b>。粒は<b>セキエイ・チョウ石・クロウンモ</b>"]},
+ sen:{n:"せん緑岩",y:"せんりょくがん",g:"深成岩",c:1,f:["マグマが<b>地下深くでゆっくり</b>冷えた","<b>大きな粒がぎっしり</b>、大きさがそろっている（<b>等粒状</b>組織）","色は<b>灰色（中間）</b>"]},
+ han:{n:"はんれい岩",y:"はんれいがん",g:"深成岩",c:2,f:["マグマが<b>地下深くでゆっくり</b>冷えた","<b>大きな粒がぎっしり</b>、大きさがそろっている（<b>等粒状</b>組織）","色は<b>黒っぽい</b>"]},
+ reki:{n:"れき岩",y:"れきがん",g:"たい積岩",f:["<b>小石（れき）</b>が固まった。すきまに砂などがつまっている","川で運ばれて、粒の<b>角がとれて丸い</b>","重いので<b>岸に近い浅い所</b>に積もる"]},
+ suna:{n:"砂岩",y:"さがん",g:"たい積岩",f:["<b>砂</b>が固まった","川で運ばれて、粒は<b>丸みがある</b>","れき岩とでい岩の<b>あいだの深さ</b>に積もる"]},
+ dei:{n:"でい岩",y:"でいがん",g:"たい積岩",f:["<b>ねん土（どろ）</b>が固まった。粒がいちばん細かい","軽くてなかなかしずまないので、<b>岸から遠い深い所</b>に積もる","粒の小さい順に <b>でい岩 → 砂岩 → れき岩</b>"]},
+ gyou:{n:"ぎょう灰岩",y:"ぎょうかいがん",g:"たい積岩",f:["<b>火山灰</b>が積もって固まった（名前に<b>灰</b>の字）","流れる水で運ばれていないので、粒が<b>角ばっている</b>。ざらざら","この層があれば、そのころ<b>火山のふん火</b>があったとわかる"]},
+ sek:{n:"石灰岩",y:"せっかいがん",g:"たい積岩",f:["<b>サンゴや貝</b>などの死がいが固まった","白っぽい。<b>塩酸をかけると二酸化炭素</b>のあわが出る","熱や圧力で変わると<b>大理石</b>になる"]},
+ cha:{n:"チャート",y:"ちゃーと",g:"たい積岩",f:["<b>ホウサンチュウ</b>など、小さな生き物の死がいが固まった","<b>とてもかたい</b>","<b>塩酸をかけても変化しない</b>（石灰岩とのちがい）"]}
+};
+const IGN=[["ryu","an","gen"],["kako","sen","han"]], SED=["reki","suna","dei","gyou","sek","cha"];
+const CN=["白っぽい","灰色","黒っぽい"];
+
+// ===== 保存 =====
+function ld(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const made=ld("gan-made",{}), prog=ld("gan-prog",{});
+// ハブ同期に 1日1キー gN_YYYY-MM-DD = [開いた回数, 答えた数, 正解数, [まちがえた問題の名前...], [つくった岩石...], [暗記シートで言えたまとまり...]]
+// 本物のハブ（https）で開いたときだけ送る。画面には何も出さない
+const URL_=(location.protocol==="https:"&&window.HUB_CONFIG&&window.HUB_CONFIG.syncUrl)||"";
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+let tm=null;
+function log(fn){
+  const o=ld("gan-log",{}),d=today(),v=o.day===d&&Array.isArray(o.v)?o.v:[0,0,0,[],[]];
+  fn(v);sv("gan-log",{day:d,v});
+  if(!URL_)return;clearTimeout(tm);
+  tm=setTimeout(()=>fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({["gN_"+d]:{v,t:Date.now()}})}).catch(()=>{}),1500);
+}
+function logAns(name,ok){log(v=>{v[1]++;if(ok)v[2]++;else if(v[3].length<30)v[3].push(name)})}
+log(v=>v[0]++);
+
+// ===== 音 =====
+let AC=null,son=ld("gan-snd",{on:1}).on;
+function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function setS(){$("snd").textContent=son?"🔊 音あり":"🔇 音なし"}setS();
+$("snd").onclick=()=>{son=son?0:1;sv("gan-snd",{on:son});setS();if(!son)hush()};
+function tone(f,d,v=.1,w=0,type="sine",to=0){if(!son)return;const a=ac(),t=a.currentTime+w,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+let nb=null;
+function noiseBuf(){const a=ac();if(!nb){nb=a.createBuffer(1,a.sampleRate*3,a.sampleRate);const b=nb.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}return nb}
+function burst(freq,d,v,to){if(!son)return;const a=ac(),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=noiseBuf();s.loop=true;f.type="lowpass";f.frequency.setValueAtTime(freq,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d)}
+let amb=[];
+function hush(){amb.forEach(x=>{try{x.g.gain.cancelScheduledValues(AC.currentTime);x.g.gain.setTargetAtTime(.0001,AC.currentTime,.3);x.s.stop(AC.currentTime+1.5)}catch(e){}});amb=[]}
+function ambience(kind){hush();if(!son)return;const a=ac(),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf();s.loop=true;f.type="lowpass";f.frequency.value=kind==="sea"?420:130;g.gain.value=.0001;g.gain.setTargetAtTime(kind==="sea"?.10:.35,a.currentTime,.8);s.connect(f).connect(g).connect(a.destination);s.start();amb.push({s,g});
+  if(kind!=="sea"){const o=a.createOscillator(),h=a.createGain();o.frequency.value=48;h.gain.value=.0001;h.gain.setTargetAtTime(.16,a.currentTime,1);o.connect(h).connect(a.destination);o.start();amb.push({s:o,g:h})}}
+const PEN=[523,587,659,784,880,1047,1175,1319,1568];
+const ping=()=>tone(PEN[Math.random()*PEN.length|0]*(Math.random()<.3?2:1),1.8,.05);
+const okS=()=>[784,988,1319].forEach((f,i)=>tone(f,.5,.09,i*.08,"triangle"));
+const ngS=()=>{tone(220,.35,.05,0,"triangle");tone(185,.45,.05,.14,"triangle")};
+const fanfare=()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,2.2,.07,i*.11));
+
+// ===== 岩石の絵 =====
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const MIN={ // 粒の色と割合
+ kako:[["#f6f0e8",.42],["#c9ced2",.28],["#ead2c4",.16],["#231f1e",.14]],
+ sen:[["#e6e4dc",.36],["#b4b5ae",.18],["#3a4238",.28],["#24282a",.18]],
+ han:[["#202427",.40],["#343e35",.30],["#4c5643",.15],["#9c9d95",.15]],
+ ryu:[["#ffffff",.4],["#b9bfc4",.35],["#2a2523",.25]],
+ an:[["#f2f0ea",.65],["#26282a",.35]],
+ gen:[["#8d9a62",.45],["#c9cac6",.55]]};
+const GROUND={ryu:"#dccfc0",an:"#85847f",gen:"#34353b"};
+function pickCol(list,r){for(const[c,w]of list){if((r-=w)<0)return hx(c)}return hx(list[0][0])}
+// 火成岩：1点ずつ「どの粒か」「いつ固まるか」を決めておく
+function igneous(id,N,seed){
+  const r=rng(seed),vol=id in GROUND,col=new Uint8ClampedArray(N*N*3),th=new Float32Array(N*N);
+  const s=vol?N/95:N/9.5,G=Math.ceil(N/s)+3,px=[],py=[],pc=[],gc=vol?hx(GROUND[id]):null;
+  for(let i=0;i<G*G;i++){px.push((i%G-1+r()*.95)*s);py.push(((i/G|0)-1+r()*.95)*s);
+    if(vol){const k=.86+r()*.28;pc.push(gc.map(x=>x*k))}else{const k=.93+r()*.12;pc.push(pickCol(MIN[id],r()).map(x=>x*k))}}
+  const ph=[];if(vol)for(let i=0;i<20;i++){const a=r()*Math.PI;ph.push({x:r()*N,y:r()*N,c:Math.cos(a),s:Math.sin(a),w:N*(.025+r()*.05),h:N*(.018+r()*.03),col:pickCol(MIN[id],r())})}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=y*N+x;let c,e=1,t;
+    const p=ph.find(p=>{const u=(x-p.x)*p.c+(y-p.y)*p.s,v=-(x-p.x)*p.s+(y-p.y)*p.c;return Math.abs(u)<p.w&&Math.abs(v)<p.h&&Math.abs(u)+Math.abs(v)<p.w+p.h*.55});
+    if(p){c=p.col;t=0;e=.96+.08*r()}
+    else{
+      const gx=Math.floor(x/s)+1,gy=Math.floor(y/s)+1;let d1=1e9,d2=1e9,b=0;
+      for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const X=gx+k,Y=gy+j;if(X<0||Y<0||X>=G||Y>=G)continue;const q=Y*G+X,d=(px[q]-x)**2+(py[q]-y)**2;if(d<d1){d2=d1;d1=d;b=q}else if(d<d2)d2=d}
+      d1=Math.sqrt(d1);d2=Math.sqrt(d2);c=pc[b];
+      if(vol){t=.08+.8*(1-Math.hypot(x-N/2,y-N/2)/(N*.71))+.1*r();if(id==="ryu")e=1+.06*Math.sin((y+x*.25+6*Math.sin(x/N*7))/N*70)}
+      else{t=Math.min(1,.8*(2*d1/(d1+d2+.01))+.2*(((b*53)%17)/17));const g=d2-d1;if(g<s*.07)e=.72;e*=1+.06*(((b*37)%11)/11-.5)+.10*((px[b]-x)+(py[b]-y))/s*.5}
+    }
+    th[i]=t;col[i*3]=c[0]*e;col[i*3+1]=c[1]*e;col[i*3+2]=c[2]*e;
+  }
+  return{N,col,th,img:null};
+}
+// p=0 ぜんぶマグマ → p=1 ぜんぶ固まった
+function paintIgn(m,cx,p,time){
+  const N=m.N,im=m.img||(m.img=cx.createImageData(N,N)),a=im.data,q=p*1.04;
+  for(let i=0;i<N*N;i++){const j=i*4;
+    if(m.th[i]<=q&&(p>0||m.th[i]===0)){const h=Math.max(0,1-(q-m.th[i])*7)*(p<1?1:0);a[j]=m.col[i*3]+(255-m.col[i*3])*h*.7;a[j+1]=m.col[i*3+1]*(1-h*.3)+120*h*.3;a[j+2]=m.col[i*3+2]*(1-h*.7)}
+    else{const x=i%N,y=i/N|0,w=Math.sin(x*.045+time*1.1)+Math.sin(y*.06-time*.8+x*.02)+Math.sin((x+y)*.03+time*.6),k=(1-p*.45);a[j]=(225+w*12)*(k*.4+.6);a[j+1]=(95+w*34)*k;a[j+2]=(22+w*10)*k}
+    a[j+3]=255}
+  cx.putImageData(im,0,0);
+}
+function blob(c,x,y,rx,ry,a,n,rag,r){c.beginPath();for(let i=0;i<=n;i++){const t=i/n*Math.PI*2,k=1-rag*r();const X=Math.cos(t)*rx*k,Y=Math.sin(t)*ry*k,u=x+X*Math.cos(a)-Y*Math.sin(a),v=y+X*Math.sin(a)+Y*Math.cos(a);i?c.lineTo(u,v):c.moveTo(u,v)}c.closePath()}
+function sediment(id,c,N,seed){
+  const r=rng(seed),R=(a,b)=>a+(b-a)*r(),P=a=>a[r()*a.length|0];
+  const fill=(x,n,cols,s0,s1)=>{c.fillStyle=x;c.fillRect(0,0,N,N);for(let i=0;i<n;i++){c.fillStyle=P(cols);c.beginPath();c.ellipse(r()*N,r()*N,R(s0,s1)*N,R(s0,s1)*N,r()*3,0,7);c.fill()}};
+  if(id==="reki"){fill("#8f7b5f",2600,["#a8916f","#7d6a50","#b7a27e","#6f5e48"],.002,.006);
+    const pts=[];for(let k=0;k<900&&pts.length<46;k++){const q={x:r()*N,y:r()*N,s:R(.045,.105)*N};if(pts.every(p=>Math.hypot(p.x-q.x,p.y-q.y)>(p.s+q.s)*.93))pts.push(q)}
+    pts.forEach(q=>{const a=r()*3,f=R(.72,.95);c.fillStyle="#4a3c2c";c.beginPath();c.ellipse(q.x+N*.006,q.y+N*.008,q.s,q.s*f,a,0,7);c.fill();const g=c.createRadialGradient(q.x-q.s*.3,q.y-q.s*.3,q.s*.1,q.x,q.y,q.s*1.1),b=P([["#d9d3c6","#9a9386"],["#a99c8c","#6e6355"],["#8f979b","#555c60"],["#c79f82","#86634d"],["#7c7468","#463f37"]]);g.addColorStop(0,b[0]);g.addColorStop(1,b[1]);c.fillStyle=g;c.beginPath();c.ellipse(q.x,q.y,q.s,q.s*f,a,0,7);c.fill()})}
+  if(id==="suna")fill("#8a7350",5200,["#d8bd8c","#c9a973","#e6d3a8","#a98a5c","#b89a6a","#f0e4c8","#7a6a54"],.005,.0105);
+  if(id==="dei"){fill("#4c4b4d",4200,["#525154","#464548","#58575a","#403f42"],.001,.003);c.globalAlpha=.22;for(let i=0;i<16;i++){c.strokeStyle=P(["#2e2d30","#77757a"]);c.lineWidth=N*R(.002,.006);c.beginPath();const y=r()*N;c.moveTo(0,y);c.bezierCurveTo(N*.3,y+R(-6,6),N*.6,y+R(-6,6),N,y);c.stroke()}c.globalAlpha=1}
+  if(id==="gyou"){fill("#a6aa9f",3200,["#b5b9ae","#989c90","#c3c6bb","#8c9186"],.002,.005);
+    for(let i=0;i<85;i++){c.fillStyle=P(["#e2e2d8","#6f7269","#54564f","#cfd0c4","#8d8a78"]);blob(c,r()*N,r()*N,R(.008,.032)*N,R(.006,.02)*N,r()*3,5,.55,r);c.fill()}
+    for(let i=0;i<70;i++){c.fillStyle="#5f635a";c.beginPath();c.ellipse(r()*N,r()*N,R(.003,.009)*N,R(.002,.006)*N,r()*3,0,7);c.fill()}}
+  if(id==="sek"){fill("#dcd6c8",2400,["#e6e1d5","#d2cbbb","#eeeae0","#c8c1b0"],.003,.01);
+    for(let i=0;i<9;i++){const x=r()*N,y=r()*N,s=R(.06,.11)*N,a=r()*6;c.save();c.translate(x,y);c.rotate(a);c.strokeStyle="#9d937d";c.fillStyle="#f5f1e7";c.lineWidth=N*.005;
+      if(i%3===0){c.beginPath();c.moveTo(0,s*.7);c.arc(0,0,s,Math.PI*1.12,Math.PI*1.88);c.closePath();c.fill();c.stroke();for(let k=-3;k<=3;k++){c.beginPath();c.moveTo(0,s*.7);c.lineTo(Math.sin(k*.36)*s*.95,-Math.cos(k*.36)*s*.95);c.stroke()}}
+      else if(i%3===1){c.beginPath();c.arc(0,0,s*.7,0,7);c.fill();c.stroke();for(let k=0;k<14;k++){const t=k/14*Math.PI*2;c.beginPath();c.moveTo(Math.cos(t)*s*.2,Math.sin(t)*s*.2);c.lineTo(Math.cos(t)*s*.68,Math.sin(t)*s*.68);c.stroke()}}
+      else{c.beginPath();for(let t=0;t<15;t+=.2){const q=s*.055*t;c.lineTo(Math.cos(t)*q,Math.sin(t)*q)}c.stroke()}
+      c.restore()}}
+  if(id==="cha"){fill("#7d3b2e",1500,["#863f31","#74362a","#8d4636","#6b3127"],.004,.02);
+    for(let i=0;i<120;i++){const x=r()*N,y=r()*N,s=R(.003,.007)*N;c.fillStyle="#c48d78";c.beginPath();c.arc(x,y,s,0,7);c.fill()}
+    c.strokeStyle="#e6d3c6";for(let i=0;i<5;i++){c.lineWidth=N*R(.002,.007);c.beginPath();let x=r()*N,y=0;c.moveTo(x,y);while(y<N){x+=R(-.09,.09)*N;y+=R(.08,.2)*N;c.lineTo(x,y)}c.stroke()}
+    const g=c.createLinearGradient(0,0,N,N);g.addColorStop(.25,"#fff0");g.addColorStop(.42,"#ffffff30");g.addColorStop(.55,"#fff0");c.fillStyle=g;c.fillRect(0,0,N,N)}
+}
+function rockCanvas(id,N,seed){const k=document.createElement("canvas");k.width=k.height=N;const c=k.getContext("2d");if(SED.includes(id))sediment(id,c,N,seed);else paintIgn(igneous(id,N,seed),c,1,0);return k}
+const thumbs={};const thumb=id=>thumbs[id]||(thumbs[id]=rockCanvas(id,160,7));
+
+// ===== 体験の画面 =====
+const cv=$("cv"),cx=cv.getContext("2d");let W=0,H=0,raf=0,S=null;
+function fit(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener("resize",()=>{if(S)fit()});
+const cap=h=>{if(S&&S.cap!==h){S.cap=h;$("cap").innerHTML=h?`<span>${h}</span>`:""}};
+const ease=x=>x*x*x, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t;
+function open_(o){
+  S=Object.assign({t0:performance.now(),last:performance.now(),p:0,phase:"A",down:false,pt:[],cap:null,shake:0},o);
+  fit();$("stage").classList.add("on");$("res").classList.remove("on");$("hold").classList.remove("on","down");document.body.style.overflow="hidden";document.body.classList.add("stg");
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+}
+function close_(){S=null;cancelAnimationFrame(raf);hush();$("stage").classList.remove("on");document.body.style.overflow="";document.body.classList.remove("stg");counts()}
+$("quit").onclick=close_;
+const hb=$("hold");
+hb.onpointerdown=e=>{e.preventDefault();if(!S)return;try{hb.setPointerCapture(e.pointerId)}catch(_){}S.down=true;hb.classList.add("down")};
+["pointerup","pointercancel","lostpointercapture"].forEach(n=>hb.addEventListener(n,()=>{if(S)S.down=false;hb.classList.remove("down")}));
+hb.oncontextmenu=e=>e.preventDefault();
+hb.onkeydown=e=>{if((e.key===" "||e.key==="Enter")&&S){e.preventDefault();S.down=true}};hb.onkeyup=()=>{if(S)S.down=false};
+
+function tick(now){
+  if(!S)return;const dt=Math.min(.05,(now-S.last)/1000),t=(now-S.t0)/1000;S.last=now;
+  cx.save();if(S.shake>0){cx.translate((Math.random()-.5)*S.shake,(Math.random()-.5)*S.shake);S.shake*=.95}
+  if(S.phase==="A")(S.kind==="mag"?magA:seaA)(t,dt);else closeUp(t,dt);
+  cx.restore();raf=requestAnimationFrame(tick);
+}
+function toB(){S.phase="B";S.tb=performance.now();const h=$("hold");h.innerHTML=S.kind==="sea"?"おして<br>固める":S.w==="dn"?"おし続けて<br>時間を<br>進める":"おして<br>冷やす";h.classList.add("on")}
+
+const stars=Array.from({length:90},()=>[Math.random()*140-20,Math.random()*62,Math.random()]);
+// 地面の断面。たて160・よこ100の絵を、画面いっぱいに置いて、行き先へ吸い込まれていく
+function magA(t,dt){
+  const up=S.w==="up",T=up?5.4:4.6,tx=up?64:50,ty=up?52:122;
+  const z=1+ease(clamp((t-(up?2.7:1.2))/(up?2.7:3.4)))*26,k=Math.max(W/100,H/160);
+  const f=clamp((z-1)/5),ox=mix(50,tx,f),oy=mix(80,ty,f);
+  cx.fillStyle="#0b0a1c";cx.fillRect(-9,-9,W+18,H+18);
+  cx.save();cx.translate(W/2,H/2);cx.scale(k*z,k*z);cx.translate(-ox,-oy);
+  let g=cx.createLinearGradient(0,0,0,62);g.addColorStop(0,"#070818");g.addColorStop(1,"#3a1c38");cx.fillStyle=g;cx.fillRect(-60,-30,220,95);
+  stars.forEach(s=>{cx.globalAlpha=.3+.6*Math.abs(Math.sin(t*1.3+s[2]*9));cx.fillStyle="#fff";cx.fillRect(s[0],s[1],.3+s[2]*.35,.3+s[2]*.35)});cx.globalAlpha=1;
+  g=cx.createLinearGradient(0,60,0,165);g.addColorStop(0,"#4a342c");g.addColorStop(.4,"#33201f");g.addColorStop(1,"#1a0d10");cx.fillStyle=g;cx.fillRect(-60,60,220,130);
+  for(let i=0;i<6;i++){cx.strokeStyle="#ffffff0c";cx.lineWidth=.6;cx.beginPath();cx.moveTo(-60,70+i*9);cx.quadraticCurveTo(50,64+i*9,160,72+i*9);cx.stroke()}
+  // ふもとの家。窓に明かり
+  cx.fillStyle="#1a1216";cx.fillRect(9,57,5,3.4);cx.beginPath();cx.moveTo(8,57);cx.lineTo(11.5,54);cx.lineTo(15,57);cx.fill();cx.fillStyle=Math.sin(t*7)>-.95?"#ffd98a":"#a8843c";cx.fillRect(10.6,58,1.5,1.4);
+  cx.fillStyle="#2a1c20";cx.beginPath();cx.moveTo(18,61);cx.quadraticCurveTo(40,54,46,38);cx.lineTo(54,38);cx.quadraticCurveTo(60,54,82,61);cx.fill();
+  const gl=.75+.25*Math.sin(t*2.2);g=cx.createRadialGradient(50,122,2,50,122,34);g.addColorStop(0,`rgba(255,200,90,${gl})`);g.addColorStop(.45,"rgba(240,90,20,.9)");g.addColorStop(1,"rgba(120,20,10,0)");cx.fillStyle=g;cx.beginPath();cx.ellipse(50,122,34,20,0,0,7);cx.fill();
+  if(up){const rise=clamp((t-.5)/1.6),y=mix(112,38,rise);cx.strokeStyle="#ff8a2c";cx.lineWidth=2.4+.4*Math.sin(t*9);cx.beginPath();cx.moveTo(50,112);cx.lineTo(50,y);cx.stroke();
+    if(rise>=1){if(!S.boom){S.boom=1;S.shake=22;burst(900,3.2,.6,60);tone(60,2.5,.3,0,"sine",28)}
+      for(let i=0;i<5;i++)S.pt.push({x:50,y:38,vx:(Math.random()-.5)*26,vy:-22-Math.random()*34,r:.3+Math.random()*.8});
+      g=cx.createRadialGradient(50,36,1,50,36,26);g.addColorStop(0,"#ffdf8acc");g.addColorStop(1,"#ff400000");cx.fillStyle=g;cx.fillRect(20,6,60,56);
+      const fl=clamp((t-2.2)/1.4);cx.strokeStyle="#ff7a22";cx.lineWidth=2.6;cx.beginPath();cx.moveTo(52,38);cx.quadraticCurveTo(57,48,52+fl*18,38+fl*18.5);cx.stroke()}}
+  S.pt=S.pt.filter(p=>p.y<62);S.pt.forEach(p=>{p.vy+=42*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;cx.fillStyle=p.r>.7?"#ffb03c":"#ff6a1c";cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});
+  cx.restore();
+  cap(up?(t<2?"マグマが、のぼっていく…":"ふん火！"):(t<1.6?"地下深く。<br>マグマは、ふき出さなかった。":"そこに、とどまっている…"));
+  if(t>T){cx.fillStyle="#ffb04a";cx.fillRect(0,0,W,H);toB()}
+}
+const SEA={ // 上の色・下の色・深さ・しずむ粒
+ reki:["#58b8d8","#1f7fa8","岸のすぐ近く。<br>小石は重いから、すぐにしずむ。",["#c9beac","#8f8778","#a58a70"],7,"浅い海"],
+ suna:["#2f8fb8","#0f4f7c","もう少し沖。<br>砂が、さらさらとしずむ。",["#e6cf9c","#cdb07a"],2.6,"少し深い海"],
+ dei:["#125070","#04182c","岸から遠い、深い海。<br>ねん土は軽くて、ゆっくり、ゆっくりしずむ。",["#8b8d92","#6f7278"],1.2,"深い海"],
+ gyou:["#3c3038","#1c171c","火山がふん火した。<br>空から、灰がふってくる。",["#b9b9b4","#8b8b86","#dcdcd6"],2.2,"空"],
+ sek:["#7fe6ea","#2aa8c4","あたたかくて浅い、きれいな海。<br>サンゴや貝が、一生を終えて積もる。",["#fff3e2","#ffc9b4","#ffe2a8"],5,"サンゴの海"],
+ cha:["#06203c","#01060f","光のとどかない、深い海。<br>小さな生き物の死がいが、雪のようにふる。",["#dff4ff","#a8dcff"],1.3,"とても深い海"]};
+function seaA(t,dt){
+  const[a,b,msg,cols,sz]=SEA[S.id],ash=S.id==="gyou",T=6.2,g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);cx.fillStyle=g;cx.fillRect(-9,-9,W+18,H+18);
+  if(!ash&&S.id!=="cha"&&S.id!=="dei"){cx.save();cx.globalCompositeOperation="lighter";for(let i=0;i<6;i++){const x=W*(i/5)+Math.sin(t*.5+i*2)*40;const q=cx.createLinearGradient(0,0,0,H*.85);q.addColorStop(0,"#ffffff30");q.addColorStop(1,"#fff0");cx.fillStyle=q;cx.beginPath();cx.moveTo(x-18,-10);cx.lineTo(x+18,-10);cx.lineTo(x+90,H);cx.lineTo(x-20,H);cx.fill()}cx.restore()}
+  if(ash){const gl=.5+.4*Math.sin(t*6)*Math.sin(t*2.3);cx.fillStyle=`rgba(255,90,30,${gl*.35})`;cx.beginPath();cx.ellipse(W*.5,H*.62,W*.5,H*.25,0,0,7);cx.fill();cx.fillStyle="#120e12";cx.beginPath();cx.moveTo(-10,H);cx.lineTo(W*.42,H*.6);cx.lineTo(W*.58,H*.6);cx.lineTo(W+10,H);cx.fill()}
+  // 一ぴきの魚（横切るだけ）
+  if(!ash&&t>1&&t<6){const x=W*1.1-(t-1)*W*.3,y=H*.45+Math.sin(t*2)*14;cx.fillStyle=S.id==="cha"?"#7fe8ff55":"#0a2c4488";cx.beginPath();cx.ellipse(x,y,24,9,0,0,7);cx.fill();cx.beginPath();cx.moveTo(x+20,y);cx.lineTo(x+38,y-10+Math.sin(t*14)*4);cx.lineTo(x+38,y+10+Math.sin(t*14)*4);cx.fill();if(S.id==="cha"){cx.fillStyle="#dffcff";cx.beginPath();cx.arc(x-16,y-14,3,0,7);cx.fill()}}
+  if(!S.seed){S.seed=1;if(sz<3)for(let i=0;i<170;i++)S.pt.push({x:Math.random()*W,y:Math.random()*H*.75,s:sz*(.6+Math.random()*.8),c:cols[Math.random()*cols.length|0],v:(S.id==="suna"?190:95)*(.7+Math.random()*.6),a:Math.random()*6})}
+  const n=S.id==="reki"||S.id==="sek"?2:7;if(S.pt.length<420)for(let i=0;i<n;i++)if(Math.random()<.55)S.pt.push({x:Math.random()*W,y:-12,s:sz*(.6+Math.random()*.8),c:cols[Math.random()*cols.length|0],v:(S.id==="reki"?330:S.id==="sek"?150:S.id==="suna"?190:95)*(.7+Math.random()*.6),a:Math.random()*6});
+  const floor=H*(1-.22*clamp(t/T));cx.fillStyle=cols[0];cx.globalAlpha=.4*clamp(t/T);cx.fillRect(-9,floor,W+18,H);cx.globalAlpha=1;
+  S.pt.forEach(p=>{if(p.y<floor+6+p.a*9){p.y+=p.v*dt;p.x+=Math.sin(t*1.4+p.a)*(p.s<3?.8:.2)}else if(!p.hit){p.hit=1;if(S.id==="reki")tone(140+Math.random()*90,.12,.06,0,"triangle",70);else if(Math.random()<.12)ping()}
+    cx.fillStyle=p.c;cx.beginPath();if(S.id==="sek"&&p.a>3){cx.arc(p.x,p.y,p.s*1.3,Math.PI,0);cx.closePath()}else cx.ellipse(p.x,p.y,p.s,p.s*(ash?.55:.8),p.a,0,7);cx.fill()});
+  cap(msg);
+  if(t>T)toB();
+}
+function closeUp(t,dt){
+  const tb=(performance.now()-S.tb)/1000,sq=Math.max(W,H),mag=S.kind==="mag";
+  if(S.phase==="B"){
+    const dur=mag?(S.w==="dn"?9:1.5):4;
+    if(S.down){const o=S.p;S.p=Math.min(1,S.p+dt/dur);
+      if(mag&&S.w==="dn"){if((o*26|0)!==(S.p*26|0))ping()}
+      else if(mag){if(!S.hiss){S.hiss=1;burst(6000,1.8,.28,500)}}
+      else{S.shake=Math.max(S.shake,3);if((o*9|0)!==(S.p*9|0))tone(62-S.p*18,.6,.22,0,"sine",36)}}
+    if(mag&&S.w==="dn"){const ys=["","1年","100年","1万年","10万年","100万年"];cap(S.p===0?"まわりの岩があたたかいから、<br>なかなか冷えない。":`${ys[Math.min(5,1+(S.p*5|0))]}…<br><small>${S.p<.5?"小さな結晶が、生まれてきた":"結晶が、ゆっくり大きく育っていく"}</small>`)}
+    else if(mag)cap(S.p===0?"外は寒い！<br><small>見えている大きい粒は、ふき出す前に地下でできたもの</small>":"急に冷える！<br><small>のこりは、育つ時間がなくて細かい粒に…</small>");
+    else cap(S.p===0?"上に、どんどん積もっていく。":"長い長い年月、重みでおし固められる…");
+    if(S.p>=1){S.phase="C";S.tc=performance.now();$("hold").classList.remove("on","down");S.down=false;hush();finish()}
+  }
+  const c=S.phase==="C"?clamp((performance.now()-S.tc)/1400):0;
+  if(mag&&S.phase==="B")paintIgn(S.map,S.tex.getContext("2d"),S.p,t);
+  else if(mag&&!S.full){S.full=1;paintIgn(S.map,S.tex.getContext("2d"),1,t)}
+  cx.imageSmoothingEnabled=true;
+  if(S.phase==="B"){
+    const zz=mag?1+.04*Math.sin(tb*.7):1.5-.5*S.p;cx.save();cx.translate(W/2,H/2);cx.scale(mag?zz:1,zz);cx.drawImage(S.tex,-sq/2,-sq/2,sq,sq);cx.restore();
+    if(!mag){cx.fillStyle=SEA[S.id][1];cx.globalAlpha=.62*(1-S.p);cx.fillRect(-9,-9,W+18,H+18);cx.globalAlpha=1;const h=H*.5*S.p;const g=cx.createLinearGradient(0,0,0,h+1);g.addColorStop(0,"#000c");g.addColorStop(1,"#0000");cx.fillStyle=g;cx.fillRect(-9,-9,W+18,h+9)}
+  }else{
+    // 光って、手のひらの岩石になる
+    const e=1-(1-c)**3,r=mix(sq*.75,Math.min(W*.3,H*.17),e),y=mix(H/2,H*.22,e);cx.fillStyle="#140c10";cx.fillRect(-9,-9,W+18,H+18);
+    const g=cx.createRadialGradient(W/2,y,r*.6,W/2,y,r*2.4);g.addColorStop(0,"#ffcf8a88");g.addColorStop(1,"#ffcf8a00");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    cx.save();cx.beginPath();for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,k=r*(1+.09*Math.sin(a*3+1)+.05*Math.sin(a*5));cx.lineTo(W/2+Math.cos(a)*k*1.12,y+Math.sin(a)*k*.94)}cx.clip();cx.drawImage(S.tex,W/2-r*1.3,y-r*1.3,r*2.6,r*2.6);
+    const q=cx.createRadialGradient(W/2-r*.4,y-r*.5,r*.2,W/2,y,r*1.35);q.addColorStop(0,"#ffffff2c");q.addColorStop(.6,"#0000");q.addColorStop(1,"#000a");cx.fillStyle=q;cx.fillRect(0,0,W,H);
+    cx.restore();
+    if(S.acid){for(let i=0;i<Math.ceil(dt*110);i++)S.bb.push({x:W/2+(Math.random()-.5)*r*1.7,y:y+(Math.random()-.6)*r*.9,r:2+Math.random()*6,l:1});
+      S.bb.forEach(b=>{b.y-=55*dt;b.x+=Math.sin(b.y*.1+b.r)*.5;b.l-=dt*.8;cx.globalAlpha=Math.max(0,b.l);cx.fillStyle="#ffffffaa";cx.strokeStyle="#5f7f90";cx.lineWidth=1.2;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.stroke()});cx.globalAlpha=1;S.bb=S.bb.filter(b=>b.l>0)}
+    cx.fillStyle=`rgba(255,240,210,${Math.max(0,1-c*2)})`;cx.fillRect(-9,-9,W+18,H+18);
+  }
+}
+const gcls=g=>g==="火山岩"?"f":g==="深成岩"?"d":"s";
+function factHtml(id){const k=ROCK[id];return `<h2>${k.n} <small>${k.y}</small></h2>${k.c!=null?'<span class="tag">火成岩</span>':''}<span class="tag ${gcls(k.g)}">${k.g}</span><div class="facts">${k.f.map(x=>"・"+x).join("<br>")}</div>`}
+function finish(){
+  cap("");fanfare();const id=S.id,first=!made[id];made[id]=1;sv("gan-made",made);log(v=>{if(!v[4].includes(ROCK[id].n))v[4].push(ROCK[id].n)});
+  showRes(id,first?"✨ はじめてつくった！":"");
+}
+function showRes(id,top){
+  let h=`<div class="lbl">${top}</div>`+factHtml(id);
+  if(id==="sek"||id==="cha")h+=`<button class="go" id="acid">💧 塩酸をかけてみる</button><div class="facts" id="acidR"></div>`;
+  const k=ROCK[id];if(k.c!=null&&S.live){const o=k.g==="火山岩"?1:0;h+=`<button class="go" id="other">同じマグマを、${o?"地下深くで冷やす":"地表へふき出させる"}</button>`}
+  h+=`<button class="go sub2" id="back">もどる</button>`;
+  $("resIn").innerHTML=h;setTimeout(()=>{if(S)$("res").classList.add("on")},S.live?1100:0);
+  $("back").onclick=close_;
+  if($("acid"))$("acid").onclick=()=>{if(id==="sek"){S.acid=1;S.bb=[];burst(5000,3,.12,2500);for(let i=0;i<14;i++)tone(700+Math.random()*900,.08,.04,i*.13,"sine",1800);$("acidR").innerHTML="シュワシュワ…！　あわの正体は<b>二酸化炭素</b>。"}else{tone(1400,.2,.1,0,"sine",500);$("acidR").innerHTML="…<b>なにも起きない</b>。チャートは塩酸では変化しない。"}};
+  if($("other"))$("other").onclick=()=>magma(k.c,k.g==="火山岩"?"dn":"up");
+}
+function tex(){const c=document.createElement("canvas");c.width=c.height=360;return c}
+function magma(c,w){const id=IGN[w==="up"?0:1][c];ambience("mag");const s=Math.random()*1e9|0;open_({kind:"mag",w,id,live:1,tex:tex(),map:igneous(id,360,s)})}
+function sea(id){ambience(id==="gyou"?"mag":"sea");const t=tex();sediment(id,t.getContext("2d"),360,Math.random()*1e9|0);open_({kind:"sea",id,live:1,tex:t})}
+
+// ===== えらぶ =====
+let mc=null;
+$("magPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{mc=+b.dataset.c;tone(440-mc*80,.2,.06);$("magPick").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b));document.querySelectorAll(".where button").forEach(x=>x.disabled=false)});
+document.querySelectorAll(".where button").forEach(b=>b.onclick=()=>magma(mc,b.dataset.w));
+$("seaPick").querySelectorAll("button").forEach(b=>b.onclick=()=>sea(b.dataset.r));
+function counts(){const a=IGN.flat().filter(x=>made[x]).length,b=SED.filter(x=>made[x]).length;$("magCnt").textContent=`つくった火成岩 ${a} / 6`;$("seaCnt").textContent=`つくったたい積岩 ${b} / 6`}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v))});
+
+function head(el,h){const d=document.createElement("div");d.className="h";d.innerHTML=h;el.appendChild(d)}
+
+// ===== 暗記シート =====  N=名前、F=特ちょう。おすと開く・もう一度おすとかくれる
+const N=(t,y)=>`<button class="m n">${y?`<ruby>${t}<rt>${y}</rt></ruby>`:t}</button>`,F=t=>`<button class="m f">${t}</button>`;
+const rk=id=>N(ROCK[id].n,ROCK[id].y),pic=id=>`<canvas data-p="${id}" width="160" height="160"></canvas>`;
+const TRAIN=()=>`<svg id="train" viewBox="0 0 360 130"><g class="run"><path d="M20 98 Q24 66 92 56 L360 56 L360 98 Z" fill="#fff" stroke="#8aa"/><path d="M22 88 L360 88 L360 94 L21 94Z" fill="#2a6fd0"/><path d="M62 70 Q74 60 98 60 L98 72 Z" fill="#234"/><g fill="#345"><rect x="130" y="64" width="20" height="13" rx="3"/><rect x="165" y="64" width="20" height="13" rx="3"/><rect x="200" y="64" width="20" height="13" rx="3"/><rect x="235" y="64" width="20" height="13" rx="3"/><rect x="270" y="64" width="20" height="13" rx="3"/></g><g class="hair" fill="#2a1c14">${Array.from({length:34},(_,i)=>`<rect x="${92+i*3.2}" y="46" width="2" height="11"/>`).join("")}</g><circle cx="48" cy="82" r="2.4" fill="#234"/><path d="M34 88 q8 5 16 1" stroke="#c44" fill="none" stroke-width="1.6"/></g></svg>`;
+const SH=[
+ ["火成岩","① 火成岩の分かれ方",`<div class="tree">
+  <div class="nd top"><span class="nm">${N("火成岩","かせいがん")}</span>${F("マグマ")}が冷えて固まった</div>
+  <div class="fork"></div>
+  <div class="g3">${[["火山岩","かざんがん","地表近くで急に","大きい粒のまわりを、細かい粒がうめる","斑状組織","はんじょうそしき"],0,["深成岩","しんせいがん","地下深くでゆっくり","同じくらいの大きな粒がぎっしり","等粒状組織","とうりゅうじょうそしき"]].map((x,i)=>x?`<div class="nd ${i?"dn":"up"}"><span class="nm">${N(x[0],x[1])}</span>${F(x[2])}冷えた<div class="ln">${F(x[3])}</div>${N(x[4],x[5])}</div>`:"<div></div>").join("")}</div>
+  ${CN.map((c,i)=>`<div class="g3 rk"><div>${pic(IGN[0][i])}${rk(IGN[0][i])}</div><div class="co">${F(["白っ<br>ぽい","灰色<br>中間","黒っ<br>ぽい"][i])}</div><div>${pic(IGN[1][i])}${rk(IGN[1][i])}</div></div>`).join("")}</div>`],
+ ["ごろ","② 火成岩の覚え方（白 → 黒の順）",`TRAIN<div class="goro"><b>しん・かん・せん・は、かり・あ・げ</b><br><b>しん</b>成岩 … ${N("<u>か</u>こう岩・<u>せん</u>緑岩・<u>は</u>んれい岩")}<br><b>か</b>山岩 … ${N("<u>り</u>ゅう紋岩・<u>あ</u>ん山岩・<u>げ</u>ん武岩")}</div>`],
+ ["たい積岩","③ たい積岩の6つ",`<div class="tree"><div class="nd top sea"><span class="nm">${N("たい積岩","たいせきがん")}</span>${F("土砂など")}が積もって、おし固められた</div></div><table style="margin-top:8px"><tr><th class="pic"></th><th>何が固まった？</th><th>名前</th><th>特ちょう</th></tr>
+  ${[["reki","小石","粒が<b>丸い</b>。岸に近い<b>浅い</b>所"],["suna","砂","れき岩とでい岩の間"],["dei","ねん土","粒が<b>いちばん細かい</b>。岸から遠い<b>深い</b>所"],["gyou","火山灰","粒が<b>角ばる</b>。<b>ふん火</b>があったしるし"],["sek","サンゴや貝","塩酸で<b>二酸化炭素</b>が出る"],["cha","ホウサンチュウ","とても<b>かたい</b>。塩酸で<b>変化しない</b>"]].map(x=>`<tr><td class="pic">${pic(x[0])}</td><td>${F(x[1])}</td><td>${rk(x[0])}</td><td>${F(x[2])}</td></tr>`).join("")}</table>`],
+ ["まちがえやすい","④ まちがえやすい所",`<table><tr><th style="width:62%">問い</th><th>答え</th></tr>
+  ${[["花こう岩に見える3種類の粒は？",F("セキエイ・チョウ石・クロウンモ")],["粒の小さい順に、たい積岩を3つ",N("でい岩 → 砂岩 → れき岩")],["粒が丸いのは、火成岩とたい積岩のどっち？　なぜ？",F("たい積岩。流れる水で運ばれて角がとれた")],["化石が見つからないのは、火成岩とたい積岩のどっち？",F("火成岩（マグマが固まったから）")],["一度できた岩石が、熱や圧力で変わった岩石は？",N("変成岩","へんせいがん")],["石灰岩が熱や圧力で変わると？",N("大理石","だいりせき")],["下から でい岩 → 砂岩 → れき岩。海の深さは？",F("だんだん浅くなった")]].map(x=>`<tr><td class="l">${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table>`]
+];
+const said=ld("gan-said",{});let mode="n"; // 開いたときは、いつも名前がかくれた状態（2026-12-14 あゆみ指定）
+function saidTxt(k){const v=said[k];return v?`<small>（${v.n}回・さいごは ${v.d}）</small>`:""}
+function setMode(m){mode=m;$("ctl").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));$("sheet").querySelectorAll(".m").forEach(b=>b.classList.toggle("hid",m==="a"||m!=="0"&&b.classList.contains(m)));$("sheet").querySelectorAll(".said").forEach(b=>b.style.display=m==="0"?"none":"")}
+$("sheet").innerHTML=SH.map(x=>`<div class="card sh"><h2>${x[1]}</h2>${x[2]}<button class="said" data-k="${x[0]}">✓ かくして全部言えた ${saidTxt(x[0])}</button></div>`).join("").replace("TRAIN",()=>TRAIN());
+$("sheet").querySelectorAll("canvas[data-p]").forEach(c=>c.getContext("2d").drawImage(thumb(c.dataset.p),0,0));
+$("sheet").onclick=e=>{const m=e.target.closest(".m"),b=e.target.closest(".said");
+  if(m&&mode!=="0"){if(mode==="a"||m.classList.contains(mode))m.classList.toggle("hid")}
+  if(b){const k=b.dataset.k,d=new Date(),v=said[k]||{n:0};v.n++;v.d=`${d.getMonth()+1}/${d.getDate()}`;said[k]=v;sv("gan-said",said);b.innerHTML="✓ かくして全部言えた "+saidTxt(k);okS();log(v=>{(v[5]=v[5]||[]).push(k)});b.closest(".card").querySelectorAll(".m").forEach(x=>x.classList.toggle("hid",mode==="a"||x.classList.contains(mode)))}};
+$("ctl").onclick=e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m)};
+$("prt").onclick=()=>print();
+setMode(mode);
+
+// ===== 答えの記録（3回続けて○で「おぼえた」。7日たったら、忘れていないかまた出る）=====
+function mark(id,ok){const p=prog[id]||{s:0,t:0};p.s=ok?p.s+1:0;p.t=Date.now();prog[id]=p;sv("gan-prog",prog)}
+const due=id=>{const p=prog[id];if(!p)return 1;if(p.s===0)return 3;if(p.s<3)return 2;return Date.now()-p.t>7*864e5?2.5:0};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ===== ルーペ =====
+let lid=null,lprev=null,ldone=false;
+function lenNew(){const al=IGN.flat().filter(x=>x!==lprev);lid=shuffle(al).sort((a,b)=>due("L:"+b)-due("L:"+a))[Math.random()*3|0];lprev=lid;ldone=false;$("lens").getContext("2d").drawImage(rockCanvas(lid,300,Math.random()*1e9|0),0,0);$("lenAns").innerHTML="";$("lenNext").style.display="none";
+  const z=$("lenTb");z.innerHTML="";head(z,"");CN.forEach(x=>head(z,x));
+  IGN.forEach((r,i)=>{head(z,i?"大きい粒が<br>ぎっしり":"大きい粒と<br>細かい粒");r.forEach(id=>{const b=document.createElement("button");b.className="cell";b.dataset.id=id;b.textContent=ROCK[id].n;b.onclick=()=>lenAns(id,b);z.appendChild(b)})})}
+function lenAns(id,b){if(ldone)return;ldone=true;const ok=id===lid,k=ROCK[lid],m=ROCK[id];mark("L:"+lid,ok);logAns("ルーペ・"+k.n,ok);ok?okS():ngS();b.classList.add(ok?"good":"bad");if(!ok)$("lenTb").querySelector(`[data-id=${lid}]`).classList.add("good");
+  const why=k.g==="火山岩"?"大きい粒のまわりが<b>細かい粒</b>でうまっている＝<b>急に冷えた火山岩</b>":"<b>大きな粒がぎっしり</b>＝<b>ゆっくり冷えた深成岩</b>";
+  $("lenAns").innerHTML=(ok?'<b class="o">⭕ そのとおり</b>':`<b class="x">✖</b> 答えは <b>${k.n}</b>`)+`<br>${why}。色は<b>${CN[k.c]}</b>。`+(!ok&&m.g===k.g?"<br>粒の見分けは合っていた。ちがったのは色。":!ok&&m.c===k.c?"<br>色は合っていた。ちがったのは粒。":"");$("lenNext").style.display=""}
+$("lenNext").onclick=lenNew;
+
+// ===== クイズ =====（最初の選択肢が正解。出すときに混ぜる）
+const Q=[
+ ["火成岩","マグマが冷えて固まった岩石を、<u>まとめて</u>何という？",["火成岩","火山岩","深成岩","たい積岩"],"<b>火成岩</b>が大きいなかまの名前。その中に<b>火山岩</b>（急に冷えた）と<b>深成岩</b>（ゆっくり冷えた）がある。"],
+ ["火山岩","マグマが<u>地表近くで急に</u>冷えて固まった岩石を何という？",["火山岩","火成岩","深成岩","変成岩"],"急に冷えたグループだけをさすのが<b>火山岩</b>。火成岩は、深成岩もふくめた全体の名前。"],
+ ["深成岩","マグマが<u>地下深くでゆっくり</u>冷えて固まった岩石を何という？",["深成岩","火山岩","火成岩","たい積岩"],"<b>深</b>い所で<b>成</b>った岩＝<b>深成岩</b>。"],
+ ["たい積岩","流れる水に運ばれた土砂が積もり、おし固められた岩石を、まとめて何という？",["たい積岩","火成岩","変成岩","火山岩"],"積もって（たい積して）できたから<b>たい積岩</b>。"],
+ ["斑状組織","<u>大きい粒</u>のまわりを<u>とても細かい粒</u>がうめているつくりを何という？",["斑状組織（火山岩）","等粒状組織（火山岩）","斑状組織（深成岩）","等粒状組織（深成岩）"],"急に冷えると、のこりの部分は粒が育つ時間がない。だから<b>火山岩は斑状</b>。"],
+ ["等粒状組織","<u>同じくらいの大きさの大きな粒</u>がぎっしりならんだつくりを何という？",["等粒状組織（深成岩）","斑状組織（深成岩）","等粒状組織（火山岩）","斑状組織（火山岩）"],"「<b>等</b>しい<b>粒</b>」と書く。ゆっくり冷えて、どの粒も大きく育った<b>深成岩</b>のつくり。"],
+ ["冷え方と粒","マグマが<u>ゆっくり</u>冷えると、粒（結晶）はどうなる？",["大きくなる","小さくなる","丸くなる","消えてなくなる"],"時間があるほど、粒は大きく育つ。地下で長くおし続けたときの画面を思い出そう。"],
+ ["流紋岩","<u>急に</u>冷えてできた、<u>白っぽい</u>火成岩は？",["流紋岩","花こう岩","玄武岩","安山岩"],"火山岩は白→黒の順に <b>流紋岩</b>・安山岩・玄武岩。花こう岩も白いけれど、ゆっくり冷えた岩石。"],
+ ["安山岩","<u>急に</u>冷えてできた、<u>灰色（中間の色）</u>の火成岩は？",["安山岩","せん緑岩","流紋岩","玄武岩"],"火山岩のまん中が<b>安山岩</b>。せん緑岩は深成岩のまん中。"],
+ ["玄武岩","<u>急に</u>冷えてできた、<u>黒っぽい</u>火成岩は？",["玄武岩","はんれい岩","安山岩","流紋岩"],"火山岩でいちばん黒っぽいのが<b>玄武岩</b>。はんれい岩も黒っぽいけれど、ゆっくり冷えた岩石。"],
+ ["花こう岩","<u>ゆっくり</u>冷えてできた、<u>白っぽい</u>火成岩は？",["花こう岩","流紋岩","せん緑岩","はんれい岩"],"深成岩は白→黒の順に <b>花こう岩</b>・せん緑岩・はんれい岩。"],
+ ["せん緑岩","<u>ゆっくり</u>冷えてできた、<u>灰色（中間の色）</u>の火成岩は？",["せん緑岩","安山岩","花こう岩","はんれい岩"],"深成岩のまん中が<b>せん緑岩</b>。"],
+ ["はんれい岩","<u>ゆっくり</u>冷えてできた、<u>黒っぽい</u>火成岩は？",["はんれい岩","玄武岩","せん緑岩","花こう岩"],"深成岩でいちばん黒っぽいのが<b>はんれい岩</b>。"],
+ ["火山岩の3つ","<u>火山岩</u>だけがならんでいるのは？",["流紋岩・安山岩・玄武岩","花こう岩・せん緑岩・はんれい岩","流紋岩・せん緑岩・玄武岩","花こう岩・安山岩・はんれい岩"],"<b>か</b>山岩は <b>り・あ・げ</b>（流紋・安山・玄武）。"],
+ ["深成岩の3つ","<u>深成岩</u>だけがならんでいるのは？",["花こう岩・せん緑岩・はんれい岩","流紋岩・安山岩・玄武岩","花こう岩・安山岩・はんれい岩","流紋岩・せん緑岩・玄武岩"],"<b>しん</b>成岩は <b>か・せん・は</b>（花こう・せん緑・はんれい）。"],
+ ["花こう岩の粒","<u>花こう岩</u>をルーペで見ると見える、3種類の粒は？",["セキエイ・チョウ石・クロウンモ","小石・砂・ねん土","サンゴ・貝・ホウサンチュウ","火山灰・軽石・セキエイ"],"とう明な<b>セキエイ</b>、白い<b>チョウ石</b>、黒い<b>クロウンモ</b>。"],
+ ["れき岩","角がとれて丸い<u>小石</u>が固まった岩石は？",["れき岩","ぎょう灰岩","砂岩","花こう岩"],"小石＝れき。角が丸いのは、<b>流れる水</b>で運ばれてぶつかり合ったから。"],
+ ["砂岩","<u>砂</u>が積もって固まった岩石は？",["砂岩","でい岩","れき岩","石灰岩"],"粒の小さい順に でい岩 → <b>砂岩</b> → れき岩。"],
+ ["でい岩","<u>ねん土</u>が固まった、いちばん粒の細かい岩石は？",["でい岩","砂岩","ぎょう灰岩","チャート"],"でい＝どろ。粒の小さい順に <b>でい岩</b> → 砂岩 → れき岩。"],
+ ["ぎょう灰岩","灰色でざらざら。<u>火山灰</u>が積もって固まった岩石は？",["ぎょう灰岩","石灰岩","玄武岩","安山岩"],"火山灰の「灰」。石灰岩にも「灰」の字があるけれど、あちらは<b>サンゴや貝</b>。<br>火山から出たものでも、<b>積もって</b>できたからたい積岩。"],
+ ["ぎょう灰岩の層","地層の中に<u>ぎょう灰岩</u>の層があった。何がわかる？",["そのころ、火山のふん火があった","そのころ、あたたかくて浅い海だった","そのころ、川の流れが速かった","そのころ、大きな地震があった"],"ぎょう灰岩＝火山灰。灰がふったということは、<b>ふん火があった</b>。"],
+ ["石灰岩","<u>サンゴや貝</u>などの死がいが集まってできた岩石は？",["石灰岩","チャート","ぎょう灰岩","でい岩"],"白っぽくて、<b>塩酸で二酸化炭素</b>が出るのが<b>石灰岩</b>。"],
+ ["塩酸と石灰岩","うすい塩酸をかけると、<u>あわ（二酸化炭素）</u>が出る岩石は？",["石灰岩","チャート","ぎょう灰岩","砂岩"],"貝がらと同じ成分（炭酸カルシウム）だから、とけて<b>二酸化炭素</b>が出る。チャートは変化しない。"],
+ ["チャート","生き物の死がいからできているのに、<u>塩酸をかけても変化しない</u>、とてもかたい岩石は？",["チャート","石灰岩","大理石","玄武岩"],"<b>チャート</b>はホウサンチュウなどの死がい。石灰岩とは塩酸で見分ける。"],
+ ["化石が出ない岩","この中で、<u>化石が見つかる可能性がない</u>のは？",["玄武岩","石灰岩","砂岩","でい岩"],"玄武岩は<b>マグマが固まった火成岩</b>。化石は、土砂といっしょに<b>積もった岩</b>の中にある。"],
+ ["粒の形","たい積岩のれき岩や砂岩の粒が<u>丸みをおびている</u>のは、なぜ？",["流れる水で運ばれるうちに、角がけずれたから","マグマがゆっくり冷えたから","地層の重みでつぶれたから","火山灰が空をまったから"],"水に運ばれる＝ぶつかって角がとれる。<b>火成岩の粒は角ばっている</b>。"],
+ ["海の深さ","下から <u>でい岩 → 砂岩 → れき岩</u> の順に積もっていた。海の深さはどう変わった？",["だんだん浅くなった","だんだん深くなった","一度浅くなって、また深くなった","ずっと変わらなかった"],"上ほど新しい。粒が大きいほど岸に近い<b>浅い所</b>に積もる。上に行くほど粒が大きい＝<b>だんだん浅く</b>なった。"],
+ ["大理石","<u>石灰岩</u>が、熱や圧力で変わってできた岩石は？",["大理石","花こう岩","チャート","ぎょう灰岩"],"一度できた岩石が熱や圧力で変わったものを<b>変成岩</b>という。大理石はそのひとつ。"]
+];
+let set=[],qi=0,qok=0,qd=false;
+function learned(){return Q.filter(q=>(prog[q[0]]||{s:0}).s>=3).length}
+function qStart(){const rank=shuffle(Q).sort((a,b)=>due(b[0])-due(a[0]));const d=rank.filter(q=>due(q[0])>0);set=shuffle((d.length?d:rank).slice(0,8));qi=0;qok=0;qShow()}
+function qShow(){const q=set[qi];qd=false;$("qNo").textContent=`${qi+1} / ${set.length}　　おぼえた ${learned()} / ${Q.length}（3回続けて○）`;$("qBar").style.width=qi/set.length*100+"%";$("qQ").innerHTML=q[1];$("qA").innerHTML="";$("qNext").style.display="none";const o=$("qO");o.innerHTML="";shuffle(q[2]).forEach(x=>{const b=document.createElement("button");b.textContent=x;b.onclick=()=>qAns(x,b);o.appendChild(b)})}
+function qAns(x,b){if(qd)return;qd=true;const q=set[qi],ok=x===q[2][0];if(ok)qok++;mark(q[0],ok);logAns(q[0],ok);ok?okS():ngS();b.classList.add(ok?"good":"bad");if(!ok)[...$("qO").children].find(c=>c.textContent===q[2][0]).classList.add("good");$("qA").innerHTML=(ok?'<b class="o">⭕</b> ':'<b class="x">✖</b> ')+q[3];$("qNext").textContent=qi+1<set.length?"つぎ":"おわり";$("qNext").style.display=""}
+$("qNext").onclick=()=>{qi++;if(qi<set.length)return qShow();$("qBar").style.width="100%";$("qNo").textContent=`おぼえた ${learned()} / ${Q.length}（3回続けて○）`;$("qQ").innerHTML=`${set.length}問中 ${qok}問 せいかい`;$("qO").innerHTML="";$("qA").innerHTML=qok<set.length?"まちがえた問題は、次の回でいちばん先に出る。":"ぜんぶ○！";fanfare();$("qNext").style.display="none";const b=document.createElement("button");b.textContent="もう1回やる";b.onclick=qStart;$("qO").appendChild(b)};
+
+counts();lenNew();qStart();
+</script>
+</body>
+</html>
