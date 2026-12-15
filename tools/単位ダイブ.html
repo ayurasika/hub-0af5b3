@@ -109,6 +109,7 @@ body{font-family:"Hiragino Sans","ヒラギノ角ゴ ProN",sans-serif;color:#eaf
 #outroScr .ladder .x{color:#ffd24f;font-size:.75em;padding:0 2px;}
 #outroScr .msg{font-size:14.5px;color:#cfe0ff;margin-top:12px;}
 </style>
+<style>ruby{ruby-position:over}rt{font-size:.42em;font-weight:700;letter-spacing:0;opacity:.9}</style>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -212,6 +213,20 @@ const QUIZ=[
  {q:'78000cm³ ＝ ？',choices:['78L','780L','7.8L'],correct:0,hint:'大きい単位へ＝数は小さく。÷1000'},
 ];
 
+
+/* ══════════════ 単位の読み方（ふりがな）2026-12-15 あゆみ「cm³ こういうのに全部 読み仮名つけて」 ══════════════ */
+const YOMI={'km²':'へいほうキロメートル','cm²':'へいほうセンチメートル','m²':'へいほうメートル',
+ 'cm³':'りっぽうセンチメートル','m³':'りっぽうメートル','mm':'ミリメートル','cm':'センチメートル','km':'キロメートル','m':'メートル',
+ 'mL':'ミリリットル','dL':'デシリットル','kL':'キロリットル','L':'リットル','ha':'ヘクタール','a':'アール',
+ 'mg':'ミリグラム','kg':'キログラム','g':'グラム','t':'トン'};
+const YRE=/(?<![A-Za-z])(km²|cm²|m²|cm³|m³|mm|cm|km|mL|dL|kL|mg|kg|ha|m|L|a|g|t)(?![A-Za-z²³])/g;
+function furi(str){ // HTMLの文字の部分だけ、単位に<ruby>をつける（タグの中はさわらない）
+  return String(str).split(/(<[^>]*>)/).map(seg=>seg.startsWith('<')?seg:
+    seg.replace(YRE,u=>'<ruby>'+u+'<rt>'+YOMI[u]+'</rt></ruby>')).join('');
+}
+function yomiOf(str){ // キャンバス用：その文字に出てくる単位の読み
+  const out=[];String(str).replace(YRE,u=>{out.push(YOMI[u]);return u;});return out.join('・');
+}
 /* ══════════════ エンジン ══════════════ */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W,H,CX,CY,F,DPR;
@@ -224,6 +239,7 @@ function resize(){
   CX=W/2;CY=H/2;F=Math.min(W,H)*0.95;
 }
 addEventListener('resize',resize);resize();
+document.querySelectorAll('#titleScr .menu small').forEach(e=>{e.innerHTML=furi(e.innerHTML);});
 
 /* 状態: title / fly / card / outro / quiz / quizPass / judge / result */
 let state='title';
@@ -411,6 +427,8 @@ function drawGate(g,color,t,label){
   ctx.save();ctx.shadowColor=color;ctx.shadowBlur=14;
   ctx.fillStyle='#fff';
   ctx.fillText(g.d.unit||'',q.x,q.y+R*.42);
+  const gy=yomiOf(g.d.unit||'');
+  if(gy){ctx.font='700 '+Math.max(8,R*.13)+'px "Hiragino Sans",sans-serif';ctx.fillText(gy,q.x,q.y+R*.66);}
   ctx.restore();
   // クイズの選択肢ラベル（リングの中央）
   if(label){
@@ -418,6 +436,8 @@ function drawGate(g,color,t,label){
     ctx.save();ctx.shadowColor=color;ctx.shadowBlur=12;
     ctx.fillStyle='#fff';
     ctx.fillText(label,q.x,q.y);
+    const ly=yomiOf(label);
+    if(ly){ctx.font='700 '+Math.max(8,R*.12)+'px "Hiragino Sans",sans-serif';ctx.fillText(ly,q.x,q.y+R*.26);}
     ctx.restore();
   }
 }
@@ -437,14 +457,14 @@ function passGate(){
   flashT=1;flashCol='255,255,255';
   gate.passed=true;
   const d=route.gates[gateIdx];
-  updateHud('いま <b>'+d.unit+'</b> の世界');
+  updateHud('いま <b>'+furi(d.unit)+'</b> の世界');
   // カード表示
   const inEl=document.getElementById('gateCardIn');
   inEl.innerHTML=(d.mult?'<div class="mult">'+d.mult+'</div>':'')
-   +'<div class="unit" style="color:'+route.color+'">'+d.unit+'</div>'
-   +'<div class="eq">'+d.eq+'</div>'
-   +'<div class="anchor"><span class="em">'+d.emoji+'</span>'+d.anchor+'</div>'
-   +(d.warn?'<div class="warn">'+d.warn+'</div>':'')
+   +'<div class="unit" style="color:'+route.color+'">'+furi(d.unit)+'</div>'
+   +'<div class="eq">'+furi(d.eq)+'</div>'
+   +'<div class="anchor"><span class="em">'+d.emoji+'</span>'+furi(d.anchor)+'</div>'
+   +(d.warn?'<div class="warn">'+furi(d.warn)+'</div>':'')
    +'<button class="gobtn" onclick="nextGate()">'
    +(gateIdx<route.gates.length-1?'⏩ さらに奥へダイブ！':'🏁 旅のまとめへ')+'</button>';
   document.getElementById('gateCard').classList.add('on');
@@ -466,8 +486,8 @@ function nextGate(){
 function showOutro(){
   const o=document.getElementById('outroIn');
   o.innerHTML='<div style="font-size:15px;color:#9fb2e8;margin-bottom:6px;">🏁 '+route.name+'・完走！</div>'
-   +'<div class="ladder">'+route.ladder+'</div>'
-   +'<div class="msg">'+route.outro+'</div>'
+   +'<div class="ladder">'+furi(route.ladder)+'</div>'
+   +'<div class="msg">'+furi(route.outro)+'</div>'
    +'<button class="gobtn" onclick="toTitle()">🌌 マップにもどる</button>';
   document.getElementById('outroScr').classList.add('on');
   state='outro';updateHud('');
@@ -502,7 +522,7 @@ function nextQuestion(first){
     return gg;
   });
   qChosen=-1;camXTarget=0;camYTarget=0;
-  document.getElementById('quizQ').textContent='Q'+(qIdx+1)+'　'+item.q;
+  document.getElementById('quizQ').innerHTML='Q'+(qIdx+1)+'　'+furi(item.q);
   document.getElementById('quizMeta').textContent='せいかい '+qScore+' ／ '+QUIZ.length+'問中';
   state='quiz';
 }
@@ -519,12 +539,12 @@ function judgeQuiz(){
   if(ok){
     qScore++;flashT=1;flashCol='120,255,170';
     jm.textContent='⭕';jm.style.color='#7cff9e';
-    jt.innerHTML='せいかい！　<b>'+item.q.replace(' ＝ ？','').replace('？','')+' ＝ '+item.choices[item.correct]+'</b>';
+    jt.innerHTML='せいかい！　<b>'+furi(item.q.replace(' ＝ ？','').replace('？','')+' ＝ '+item.choices[item.correct])+'</b>';
     jt.style.border='1.5px solid rgba(124,255,158,.6)';
   }else{
     flashT=1;flashCol='255,90,90';shakeT=1;
     jm.textContent='❌';jm.style.color='#ff8f8f';
-    jt.innerHTML='ざんねん…　正解は <b style="color:#7cff9e">'+item.choices[item.correct]+'</b><br><span style="font-size:.85em;color:#ffe9b0">💡 '+item.hint+'</span>';
+    jt.innerHTML='ざんねん…　正解は <b style="color:#7cff9e">'+furi(item.choices[item.correct])+'</b><br><span style="font-size:.85em;color:#ffe9b0">💡 '+furi(item.hint)+'</span>';
     jt.style.border='1.5px solid rgba(255,120,120,.6)';
   }
   document.getElementById('judge').classList.add('on');
