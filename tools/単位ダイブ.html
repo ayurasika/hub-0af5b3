@@ -3,610 +3,601 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>単位ダイブ 〜スケールの旅〜</title>
+<title>単位ダイブ</title>
 <!--
-  ■ 単位ダイブ：トンネル×粒子の没入型アトラクション
-  ・canvas 2D の疑似3Dトンネル。カメラが奥へ飛び、ゲート（単位）をくぐって旅をする
-  ・ROUTES = 旅のコース（長さ/面積/かさ/重さ）。ゲートを足すのはデータを足すだけ
-  ・QUIZ = ゲートくぐりクイズ。3つのゲートから正解を選んで突っこむ
-  ・調整パラメータは CONF にまとめてある（速度・粒子数など）
-  ※Opusで編集する時は ROUTES / QUIZ / CONF だけ触れば安全。エンジン部は変更不要
+  ■ 単位ダイブ v2（2026-12-18 作り直し）
+  あゆみ「重くて動かない」「全然覚えられてない。仕組みから考え直して」
+  ・軽く：ずっと動くキャンバスをやめた。画面が変わる時だけCSSで動く。ぼかし(backdrop-filter)なし。
+  ・覚える仕組み：
+    1) 毎回さいしょに「階段づくり」… 単位の階段（×10・×100…）を自分で組む（見るだけ→自分で思い出す）
+    2) 1日6問。答えは3択でなく、自分で数を打つ
+    3) なれないうちは「どっちが大きい単位？→数は大きくなる？小さくなる？→いくつ倍？」の順に考える（向きのまちがい対策）
+       2回つづけて正解した問題は、ステップなしで打つだけ
+    4) まちがえた問題は、その日のさいごにもう一度＋次の日にまた出る。正解がつづくと 1→2→4→7→14→30日後 と間があく
+    5) 音：のぼった段の数（0の数）だけ音が鳴る
+  ・記録：ハブ同期に 1日1キー tD_YYYY-MM-DD = [開いた回数, 答えた数, 正解数, [まちがえた問題ID...], 階段の正解数, 階段の数]
+  ・問題を足す → NEW_ORDER と LADDER_CARDS か SPECIAL に足す
 -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-html,body{height:100%;overflow:hidden;background:#05081a;}
+html,body{min-height:100%;}
 body{font-family:"Hiragino Sans","ヒラギノ角ゴ ProN",sans-serif;color:#eaf0ff;
+  background:#070b22 radial-gradient(ellipse at 50% 30%,#14204f 0%,#080d27 55%,#03040f 100%) fixed;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
-#cv{position:fixed;inset:0;display:block;}
+/* 星（動かない背景・1枚絵なので軽い） */
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.7;
+  background-image:
+   radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),
+   radial-gradient(1px 1px at 33% 72%,#cfe0ff 50%,transparent 51%),
+   radial-gradient(1.4px 1.4px at 58% 12%,#fff 50%,transparent 51%),
+   radial-gradient(1px 1px at 81% 40%,#bcd 50%,transparent 51%),
+   radial-gradient(1.2px 1.2px at 91% 84%,#fff 50%,transparent 51%),
+   radial-gradient(1px 1px at 22% 92%,#cfe0ff 50%,transparent 51%),
+   radial-gradient(1px 1px at 69% 58%,#fff 50%,transparent 51%),
+   radial-gradient(1.3px 1.3px at 45% 38%,#dfe 50%,transparent 51%);
+  background-size:340px 340px;}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:0;}
+#flash.go{animation:flash .55s ease-out;}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 40px;}
+.scr{display:none;}
+.scr.on{display:block;animation:dive .45s cubic-bezier(.2,.9,.3,1);}
+@keyframes dive{0%{opacity:0;transform:scale(.82)}100%{opacity:1;transform:none}}
+ruby{ruby-position:over}rt{font-size:.42em;font-weight:700;letter-spacing:0;opacity:.85}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:34px;margin-bottom:8px;}
+.chip{font-size:13px;color:#aebcf0;background:rgba(14,22,60,.9);border:1px solid rgba(120,150,255,.3);
+  border-radius:20px;padding:6px 12px;}
+.sbtn{font-family:inherit;font-size:13px;color:#aebcf0;background:rgba(14,22,60,.9);
+  border:1px solid rgba(120,150,255,.35);border-radius:20px;padding:6px 12px;cursor:pointer;}
+.card{background:rgba(14,22,60,.92);border:1px solid rgba(140,170,255,.3);border-radius:20px;padding:20px 18px;margin-bottom:14px;}
 
-/* ── 共通オーバーレイ ── */
-.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-  flex-direction:column;z-index:10;padding:20px;text-align:center;
-  opacity:0;pointer-events:none;transition:opacity .5s;}
-.ov.on{opacity:1;pointer-events:auto;}
-.glass{background:rgba(10,16,44,.72);border:1px solid rgba(140,170,255,.35);
-  border-radius:22px;backdrop-filter:blur(8px);box-shadow:0 0 40px rgba(80,120,255,.25);
-  padding:26px 30px;max-width:520px;width:min(92vw,520px);}
+/* ホーム */
+h1{font-size:clamp(38px,11vw,56px);font-weight:800;letter-spacing:.06em;text-align:center;margin:14px 0 2px;
+  color:#dff0ff;text-shadow:0 0 18px rgba(110,160,255,.9),0 0 40px rgba(110,160,255,.5);}
+.lead{text-align:center;color:#9fb2e8;font-size:14px;margin-bottom:20px;letter-spacing:.08em;}
+.big{display:block;width:100%;border:none;border-radius:22px;padding:20px 10px;font-family:inherit;
+  font-size:23px;font-weight:800;color:#06102e;cursor:pointer;letter-spacing:.05em;
+  background:linear-gradient(135deg,#9fe0ff,#d8c2ff);box-shadow:0 0 26px rgba(150,190,255,.6);}
+.big small{display:block;font-size:13px;font-weight:bold;opacity:.7;margin-top:4px;}
+.big:active{transform:scale(.97);}
+.stats{display:flex;gap:10px;margin:14px 0;}
+.stats div{flex:1;text-align:center;background:rgba(14,22,60,.9);border:1px solid rgba(120,150,255,.25);border-radius:14px;padding:10px 4px;font-size:12px;color:#9fb2e8;}
+.stats b{display:block;font-size:24px;color:#fff;}
+.row{display:flex;flex-wrap:wrap;gap:8px;}
+.pill{flex:1 1 30%;font-family:inherit;font-size:15px;font-weight:bold;color:#fff;cursor:pointer;
+  background:rgba(14,22,60,.9);border:1.5px solid;border-radius:14px;padding:11px 6px;}
+.sec{font-size:13px;color:#9fb2e8;margin:18px 0 8px;letter-spacing:.06em;}
 
-/* ── タイトル画面 ── */
-#titleScr h1{font-size:clamp(34px,9vw,58px);font-weight:800;letter-spacing:.06em;
-  background:linear-gradient(180deg,#fff 20%,#8fc6ff 60%,#5b8def);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 18px rgba(110,160,255,.8));margin-bottom:6px;}
-#titleScr .sub{font-size:14.5px;color:#aebcf0;margin-bottom:26px;letter-spacing:.12em;}
-.menu{display:flex;flex-direction:column;gap:11px;width:min(86vw,340px);}
-.menu button{position:relative;border:1.5px solid;border-radius:14px;padding:13px 18px;
-  font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff;letter-spacing:.05em;
-  background:rgba(12,20,52,.75);transition:transform .15s, box-shadow .15s;font-family:inherit;}
-.menu button:hover{transform:scale(1.04);}
-.menu button small{display:block;font-size:11.5px;font-weight:normal;opacity:.75;margin-top:2px;}
-.m-nagasa{border-color:#4fd8ff;box-shadow:0 0 14px rgba(79,216,255,.35);}
-.m-menseki{border-color:#7cff9e;box-shadow:0 0 14px rgba(124,255,158,.35);}
-.m-kasa{border-color:#ffd24f;box-shadow:0 0 14px rgba(255,210,79,.35);}
-.m-omosa{border-color:#ff8fb3;box-shadow:0 0 14px rgba(255,143,179,.35);}
-.m-quiz{border-color:#c49bff;box-shadow:0 0 18px rgba(196,155,255,.5);
-  background:linear-gradient(135deg,rgba(70,40,130,.85),rgba(30,20,70,.85));}
+/* 階段 */
+.lad{display:flex;flex-direction:column;align-items:stretch;gap:0;}
+.lstep{display:flex;align-items:center;gap:10px;border:1.5px solid rgba(140,170,255,.25);border-radius:14px;
+  padding:9px 12px;background:rgba(8,14,40,.8);transition:box-shadow .25s,border-color .25s,background .25s;}
+.lstep .u{font-size:24px;font-weight:800;min-width:92px;}
+.lstep .an{font-size:13px;color:#cfd9ff;line-height:1.35;}
+.lstep .em{font-size:24px;}
+.lstep.dim{opacity:.38;}
+.lstep.lit{border-color:var(--c);box-shadow:0 0 16px var(--c);background:rgba(30,44,100,.9);}
+.lgap{display:flex;justify-content:center;align-items:center;height:40px;position:relative;}
+.lgap .m{font-size:17px;font-weight:800;color:#ffd24f;background:rgba(8,14,40,.95);border:1.5px dashed rgba(255,210,79,.5);
+  border-radius:12px;padding:3px 14px;min-width:96px;text-align:center;}
+.lgap .m.q{color:#fff;border-color:#fff;animation:blink 1.1s infinite;}
+.lgap .m.ok{border-style:solid;border-color:#ffd24f;box-shadow:0 0 12px rgba(255,210,79,.8);}
+.lgap .m.ng{color:#ff9d9d;border-color:#ff9d9d;}
+.lgap .m.hide{visibility:hidden;}
+.lgap::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid rgba(140,170,255,.2);}
+.lgap .m{position:relative;}
+@keyframes blink{50%{opacity:.45}}
+.arrow{font-size:12px;color:#9fb2e8;text-align:center;margin:2px 0 8px;}
 
-/* ── ゲート通過カード ── */
-#gateCard .mult{display:inline-block;font-size:clamp(30px,8vw,44px);font-weight:800;
-  color:#ffd24f;filter:drop-shadow(0 0 12px rgba(255,210,79,.9));
-  animation:multIn .7s cubic-bezier(.2,1.6,.4,1);margin-bottom:2px;}
-@keyframes multIn{0%{transform:scale(.2) rotate(-8deg);opacity:0;}100%{transform:scale(1);opacity:1;}}
-#gateCard .unit{font-size:clamp(40px,11vw,64px);font-weight:800;line-height:1.15;
-  filter:drop-shadow(0 0 16px currentColor);}
-#gateCard .eq{font-size:clamp(17px,4.5vw,22px);font-weight:bold;color:#cfe0ff;margin:8px 0 2px;}
-#gateCard .anchor{font-size:clamp(15px,4vw,18px);color:#ffe9b0;margin-top:8px;}
-#gateCard .anchor .em{font-size:clamp(30px,8vw,42px);display:block;margin-bottom:2px;}
-#gateCard .warn{margin-top:10px;font-size:13.5px;color:#ff9d9d;background:rgba(120,20,40,.35);
-  border:1px solid rgba(255,120,120,.4);border-radius:10px;padding:6px 10px;display:inline-block;}
-.gobtn{margin-top:20px;border:none;border-radius:30px;padding:13px 34px;font-size:17px;
-  font-weight:800;cursor:pointer;color:#0a1030;font-family:inherit;letter-spacing:.05em;
-  background:linear-gradient(135deg,#9fd4ff,#e0c2ff);
-  box-shadow:0 0 22px rgba(150,190,255,.7);animation:pulse 1.6s infinite;}
-@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
-
-/* ── HUD ── */
-#hud{position:fixed;top:0;left:0;right:0;z-index:5;display:none;
-  padding:14px 16px;pointer-events:none;}
-#hud.on{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
-#hudNow{font-size:13px;color:#9fb2e8;background:rgba(8,14,40,.6);border-radius:20px;
-  padding:6px 14px;border:1px solid rgba(120,150,255,.25);}
-#hudNow b{color:#fff;font-size:15px;}
-#hudDots{display:flex;gap:6px;align-items:center;background:rgba(8,14,40,.6);
-  border-radius:20px;padding:9px 14px;border:1px solid rgba(120,150,255,.25);}
-#hudDots span{width:9px;height:9px;border-radius:50%;background:#2a3766;}
-#hudDots span.done{background:#7cc4ff;box-shadow:0 0 7px #7cc4ff;}
-#exitBtn{position:fixed;top:12px;right:12px;z-index:20;display:none;
-  border:1px solid rgba(150,170,255,.4);background:rgba(10,16,44,.7);color:#aebcf0;
-  border-radius:20px;padding:6px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;}
-#exitBtn.on{display:block;}
-
-/* ── クイズHUD ── */
-#quizHud{position:fixed;top:0;left:0;right:0;z-index:5;display:none;text-align:center;padding:16px;}
-#quizHud.on{display:block;}
-#quizQ{display:inline-block;font-size:clamp(19px,5.5vw,27px);font-weight:800;color:#fff;
-  background:rgba(14,20,54,.8);border:1.5px solid rgba(196,155,255,.55);border-radius:16px;
-  padding:12px 26px;box-shadow:0 0 24px rgba(150,100,255,.35);}
-#quizMeta{margin-top:8px;font-size:13.5px;color:#b9a8e8;}
-@media(max-width:520px){#quizQ{margin-top:40px;}}
-#quizTip{position:fixed;bottom:18px;left:0;right:0;z-index:5;text-align:center;display:none;
-  font-size:13.5px;color:#9fb2e8;animation:pulse 2s infinite;}
-#quizTip.on{display:block;}
-
-/* ── 判定フィードバック ── */
-#judge{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;
-  flex-direction:column;pointer-events:none;text-align:center;padding:20px;}
-#judge.on{display:flex;}
-#judgeMark{font-size:clamp(60px,16vw,110px);font-weight:800;animation:multIn .5s;}
-#judgeTxt{font-size:clamp(15px,4.5vw,20px);font-weight:bold;margin-top:4px;
-  background:rgba(10,16,44,.8);border-radius:14px;padding:10px 20px;}
-
-/* ── 結果 ── */
-#resultScr .rank{font-size:clamp(46px,13vw,76px);animation:multIn .8s;}
-#resultScr .rtitle{font-size:clamp(22px,6vw,30px);font-weight:800;margin:4px 0 8px;}
-#resultScr .rscore{font-size:17px;color:#cfe0ff;margin-bottom:4px;}
-#outroScr .ladder{font-size:clamp(16px,4.6vw,21px);font-weight:800;line-height:2;color:#fff;}
-#outroScr .ladder .x{color:#ffd24f;font-size:.75em;padding:0 2px;}
-#outroScr .msg{font-size:14.5px;color:#cfe0ff;margin-top:12px;}
+/* 問題 */
+.qtxt{font-size:clamp(26px,8vw,38px);font-weight:800;text-align:center;line-height:1.6;margin:6px 0 4px;word-break:keep-all;}
+.box{display:inline-block;min-width:2.6em;padding:0 .2em;border-bottom:4px solid #9fe0ff;color:#9fe0ff;}
+.box.empty{color:rgba(159,224,255,.35);}
+.ask{font-size:19px;font-weight:800;text-align:center;margin:16px 0 12px;}
+.ask small{display:block;font-size:13px;color:#9fb2e8;font-weight:normal;margin-top:4px;}
+.choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.ch{flex:1 1 40%;font-family:inherit;font-size:20px;font-weight:800;color:#fff;cursor:pointer;
+  background:rgba(20,30,78,.95);border:2px solid rgba(150,180,255,.45);border-radius:16px;padding:14px 8px;}
+.ch:disabled{color:#fff;-webkit-text-fill-color:#fff;cursor:default;}
+.ch small{display:block;font-size:12px;font-weight:normal;color:#b8c6f0;margin-top:3px;}
+.ch.good{border-color:#7cff9e;box-shadow:0 0 16px rgba(124,255,158,.7);}
+.ch.bad{border-color:#ff8f8f;opacity:.7;animation:shake .35s;}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px;}
+.pad button{font-family:inherit;font-size:26px;font-weight:800;color:#fff;cursor:pointer;
+  background:rgba(20,30,78,.95);border:1.5px solid rgba(150,180,255,.35);border-radius:14px;padding:12px 0;}
+.pad button:active{background:rgba(60,80,160,.95);}
+.pad .go{grid-column:span 3;background:linear-gradient(135deg,#9fe0ff,#d8c2ff);color:#06102e;font-size:21px;border:none;}
+.note{font-size:14px;color:#cfd9ff;line-height:1.7;margin-top:10px;}
+.note b{color:#ffe9b0;}
+.res{font-size:20px;font-weight:800;text-align:center;margin:8px 0;}
+.res.ok{color:#7cff9e;} .res.ng{color:#ff9d9d;}
+.ex{background:rgba(8,14,40,.85);border:1px solid rgba(255,210,79,.35);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px;line-height:1.8;}
+.ex div:first-child{font-weight:800;}
+.next{display:block;margin:14px auto 0;font-family:inherit;font-size:18px;font-weight:800;color:#06102e;cursor:pointer;
+  border:none;border-radius:30px;padding:13px 40px;background:linear-gradient(135deg,#9fe0ff,#d8c2ff);}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:2px 8px;margin-left:6px;vertical-align:middle;}
+.dots{display:flex;gap:6px;}
+.dots span{width:10px;height:10px;border-radius:50%;background:#2a3766;}
+.dots span.ok{background:#7cff9e;box-shadow:0 0 6px #7cff9e;}
+.dots span.ng{background:#ff8f8f;}
+.dots span.now{background:#fff;}
 </style>
-<style>ruby{ruby-position:over}rt{font-size:.42em;font-weight:700;letter-spacing:0;opacity:.9}</style>
+<script src="../data/config.js"></script>
 </head>
 <body>
-<canvas id="cv"></canvas>
+<div id="sky"></div>
+<div id="flash"></div>
+<main>
 
-<div id="hud"><div id="hudNow"></div><div id="hudDots"></div></div>
-<div id="quizHud"><div id="quizQ"></div><div id="quizMeta"></div></div>
-<div id="quizTip">👆 正解だと思うゲートをタップして突っこめ！</div>
-<button id="exitBtn" onclick="toTitle()">✕ やめる</button>
-
-<div class="ov on" id="titleScr">
+<!-- ホーム -->
+<section class="scr on" id="home">
+  <div class="top"><span></span><button class="sbtn" id="sndBtn" onclick="toggleSound()">🔊 音あり</button></div>
   <h1>単位ダイブ</h1>
-  <div class="sub">— ちいさな世界から おおきな世界へ —</div>
-  <div class="menu">
-    <button class="m-nagasa" onclick="startRoute('nagasa')">📏 長さトンネル<small>1mm → 1km　4つのゲート</small></button>
-    <button class="m-menseki" onclick="startRoute('menseki')">🟩 面積トンネル<small>1m² → 1km²　×100の旅</small></button>
-    <button class="m-kasa" onclick="startRoute('kasa')">🥛 かさトンネル<small>サイコロ1こ → お風呂5杯</small></button>
-    <button class="m-omosa" onclick="startRoute('omosa')">⚖️ 重さトンネル<small>アリ1匹 → 軽自動車</small></button>
-    <button class="m-quiz" onclick="startQuiz()">🚀 ゲートくぐりクイズ<small>正解のゲートに突っこめ！全16問</small></button>
+  <div class="lead">階段をのぼって、おりて、おぼえる</div>
+  <button class="big" id="todayBtn" onclick="startToday()">🚀 きょうの6問<small id="todaySub"></small></button>
+  <div class="stats">
+    <div><b id="stDone">0</b>きょう</div>
+    <div><b id="stMaster">0</b>おぼえた</div>
+    <div><b id="stDue">0</b>あした出る</div>
   </div>
-</div>
+  <div class="sec">🎯 えらんで練習（6問）</div>
+  <div class="row" id="famBtns"></div>
+  <div class="sec">🪜 単位の階段を見る</div>
+  <div class="row" id="ladBtns"></div>
+</section>
 
-<div class="ov" id="gateCard"><div class="glass" id="gateCardIn"></div></div>
+<!-- 階段づくり -->
+<section class="scr" id="build">
+  <div class="top"><span class="chip" id="buildChip"></span><button class="sbtn" onclick="goHome()">✕ やめる</button></div>
+  <div class="ask" id="buildAsk"></div>
+  <div class="lad" id="buildLad"></div>
+  <div class="choices" id="buildCh" style="margin-top:14px"></div>
+  <button class="next" id="buildNext" style="display:none" onclick="afterBuild()">⏩ 問題へダイブ！</button>
+</section>
 
-<div class="ov" id="outroScr"><div class="glass" id="outroIn"></div></div>
+<!-- 問題 -->
+<section class="scr" id="quiz">
+  <div class="top"><div class="dots" id="dots"></div><button class="sbtn" onclick="goHome()">✕ やめる</button></div>
+  <div class="card" style="padding:14px 10px">
+    <div class="qtxt" id="qtxt"></div>
+  </div>
+  <div id="qbody"></div>
+</section>
 
-<div id="judge"><div id="judgeMark"></div><div id="judgeTxt"></div></div>
+<!-- おわり -->
+<section class="scr" id="done">
+  <div class="card" id="doneIn" style="text-align:center"></div>
+</section>
 
-<div class="ov" id="resultScr"><div class="glass" id="resultIn"></div></div>
+<!-- 階段を見る -->
+<section class="scr" id="view">
+  <div class="top"><span class="chip" id="viewChip"></span><button class="sbtn" onclick="goHome()">✕ もどる</button></div>
+  <div class="arrow">↑ 大きい単位（数は小さくなる）</div>
+  <div class="lad" id="viewLad"></div>
+  <div class="arrow" style="margin-top:8px">↓ 小さい単位（数は大きくなる）</div>
+  <div class="note" id="viewNote"></div>
+</section>
 
+</main>
 <script>
 'use strict';
-/* ══════════════ 調整パラメータ ══════════════ */
-const CONF={
-  particles:260,      // トンネル粒子の数
-  stars:110,          // 背景の星の数
-  baseSpeed:950,      // 通常の飛行速度
-  boostSpeed:3000,    // ゲート通過直後のブースト
-  idleSpeed:55,       // カード表示中のゆっくり流れ
-  quizSpeed:820,      // クイズ中の接近速度
-  depth:3000,         // トンネルの奥行き
-  gateSpawnZ:2700,    // ゲートの出現距離
+/* ══════════ 単位の階段（上が大きい単位。e＝10の何乗か） ══════════ */
+const FAM={
+ menseki:{name:'面積',color:'#7cff9e',steps:[
+   {u:'cm²',e:0,em:'🟦',an:'1cm×1cm（つめくらい）'},
+   {u:'m²',e:4,em:'🧺',an:'1m×1m（レジャーシート1まい）'},
+   {u:'a',e:6,em:'🏫',an:'10m×10m（教室1.5こ分）'},
+   {u:'ha',e:8,em:'⚾',an:'100m×100m（学校の運動場）'},
+   {u:'km²',e:10,em:'🎡',an:'1km×1km（テーマパーク2こ分）'}],
+  note:'面積は <b>m²から上は ×100 ずつ</b>（a・ha・km²）。<br>1a は 10m×10m、1ha は 100m×100m。辺が10倍で面積は100倍。<br>cm²→m² だけは ×10000（100cm×100cm）。'},
+ kasa:{name:'かさ',color:'#ffd24f',steps:[
+   {u:'mL',al:'cm³',e:0,em:'🎲',an:'サイコロ1こ（1cm³ ＝ 1mL）'},
+   {u:'dL',e:2,em:'🥤',an:'コップ1ぱい'},
+   {u:'L',e:3,em:'🥛',an:'牛乳パック1本'},
+   {u:'kL',al:'m³',e:6,em:'🛁',an:'1m×1m×1mの箱（1kL ＝ 1m³）'}],
+  note:'<b>dL が仲間はずれ</b>：mL→dL は ×100、dL→L は ×10。<br><b>1L ＝ 1000cm³</b>（サイコロ1000こ）。<b>1kL と 1m³ は同じ量</b>。'},
+ omosa:{name:'重さ',color:'#ff8fb3',steps:[
+   {u:'mg',e:0,em:'🐜',an:'アリ1匹くらい'},
+   {u:'g',e:3,em:'🪙',an:'1円玉1まい（水1cm³）'},
+   {u:'kg',e:6,em:'🥛',an:'牛乳パック1本（水1L）'},
+   {u:'t',e:9,em:'🚗',an:'軽自動車1台（水1m³）'}],
+  note:'重さは <b>きれいに ×1000 ずつ</b>。<br>水は <b>1cm³＝1g、1L＝1kg、1m³＝1t</b>（かさと重さがつながる）。'},
+ nagasa:{name:'長さ',color:'#4fd8ff',steps:[
+   {u:'mm',e:0,em:'💅',an:'つめのうすさ'},
+   {u:'cm',e:1,em:'👆',an:'人さし指のはば'},
+   {u:'m',e:3,em:'🚪',an:'大また1歩'},
+   {u:'km',e:6,em:'🚶',an:'歩いて約15分'}],
+  note:'長さは <b>×10 → ×100 → ×1000</b>。段の高さがバラバラなのがワナ。'},
 };
+const UNIT={};
+for(const k in FAM)for(const s of FAM[k].steps){UNIT[s.u]={f:k,e:s.e};if(s.al)UNIT[s.al]={f:k,e:s.e};}
+const EXTRA={mizu:{name:'水の重さ',color:'#7fd0ff'},jikan:{name:'時間・速さ',color:'#c49bff'},mix:{name:'まぜ計算',color:'#ffb86b'}};
+function famOf(k){return FAM[k]||EXTRA[k];}
 
-/* ══════════════ 旅のデータ（ここを編集すればコースが変わる） ══════════════ */
-const ROUTES={
- nagasa:{name:'長さトンネル',color:'#4fd8ff',
-  gates:[
-   {unit:'1mm',emoji:'💅',anchor:'つめの先のうすさ',eq:'スタート地点：1mmの世界'},
-   {unit:'1cm',emoji:'👆',anchor:'人さし指のはば',mult:'×10',eq:'1cm ＝ 10mm'},
-   {unit:'1m',emoji:'🚪',anchor:'大また1歩',mult:'×100',eq:'1m ＝ 100cm',warn:'⚠️ さっきは×10、今度は×100。長さは段の高さがバラバラ！'},
-   {unit:'1km',emoji:'🚶',anchor:'歩いて約15分',mult:'×1000',eq:'1km ＝ 1000m'},
-  ],
-  ladder:'1mm <span class="x">×10</span> 1cm <span class="x">×100</span> 1m <span class="x">×1000</span> 1km',
-  outro:'長さの階段は ×10 → ×100 → ×1000。<br>段の高さがバラバラなのが長さのワナ！'},
- menseki:{name:'面積トンネル',color:'#7cff9e',
-  gates:[
-   {unit:'1m²',emoji:'🧺',anchor:'1人用レジャーシート',eq:'スタート地点：1m×1mの正方形'},
-   {unit:'1a',emoji:'🏫',anchor:'学校の教室 約1.5こ分',mult:'×100',eq:'1a ＝ 100m²（辺が10倍で面積100倍）'},
-   {unit:'1ha',emoji:'⚾',anchor:'学校の運動場ぜんぶ',mult:'×100',eq:'1ha ＝ 100a ＝ 10000m²'},
-   {unit:'1km²',emoji:'🎡',anchor:'ディズニーランド約2こ分',mult:'×100',eq:'1km² ＝ 100ha'},
-  ],
-  ladder:'m² <span class="x">×100</span> a <span class="x">×100</span> ha <span class="x">×100</span> km²',
-  outro:'面積は1段のぼるごとに ×100（0が2こふえる）。<br>ぜんぶ同じリズムだから、一本の階段で覚えよう！'},
- kasa:{name:'かさトンネル',color:'#ffd24f',
-  gates:[
-   {unit:'1mL',emoji:'🎲',anchor:'サイコロ1こ（1cm³）',eq:'スタート地点：1cm³ ＝ 1mL'},
-   {unit:'1dL',emoji:'🥤',anchor:'コップ1ぱい',mult:'×100',eq:'1dL ＝ 100mL ＝ 100cm³',warn:'⚠️ dLは仲間はずれ。mL→dLは×100、dL→Lは×10'},
-   {unit:'1L',emoji:'🥛',anchor:'牛乳パック1本',mult:'×10',eq:'1L ＝ 10dL ＝ 1000mL ＝ サイコロ1000こ'},
-   {unit:'1kL',emoji:'🛁',anchor:'お風呂5杯分 ＝ 1m³ の箱',mult:'×1000',eq:'1kL ＝ 1000L ＝ 1m³（名前がちがうだけで同じ量！）'},
-  ],
-  ladder:'mL(cm³) <span class="x">×100</span> dL <span class="x">×10</span> L <span class="x">×1000</span> kL(＝m³)',
-  outro:'<b>大きい単位へ行くと、数は小さくなる</b>（1dLの中に100cm³が入るから、300cm³＝3dL）。<br>小さい単位へ行くと、数は大きくなる。<b>1kLと1m³は同じ量</b>。'},
- omosa:{name:'重さトンネル',color:'#ff8fb3',
-  gates:[
-   {unit:'1mg',emoji:'🐜',anchor:'アリ1匹くらい',eq:'スタート地点：超かるい世界'},
-   {unit:'1g',emoji:'🪙',anchor:'1円玉1まい',mult:'×1000',eq:'1g ＝ 1000mg'},
-   {unit:'1kg',emoji:'🥛',anchor:'牛乳パック1本＝水1L！',mult:'×1000',eq:'1kg ＝ 1000g'},
-   {unit:'1t',emoji:'🚗',anchor:'軽自動車1台',mult:'×1000',eq:'1t ＝ 1000kg'},
-  ],
-  ladder:'mg <span class="x">×1000</span> g <span class="x">×1000</span> kg <span class="x">×1000</span> t',
-  outro:'重さはきれいに ×1000 ずつ。<br>そして魔法の合言葉：<b>水1L＝1kg、水1m³＝1t</b>（かさと重さがつながる！）'},
-};
-
-/* ══════════════ クイズデータ（問題を足すのはここ） ══════════════ */
-const QUIZ=[
- {q:'3L ＝ ？',choices:['3000mL','300mL','30mL'],correct:0,hint:'1L=1000mL（牛乳パック）'},
- {q:'1m³ ＝ ？',choices:['100L','1000L','10L'],correct:1,hint:'牛乳パック1000本の箱！'},
- {q:'2a ＝ ？',choices:['20m²','2000m²','200m²'],correct:2,hint:'1a=100m²（教室1.5こ分）'},
- {q:'1ha ＝ ？',choices:['100a','10a','1000a'],correct:0,hint:'面積の階段は1段×100'},
- {q:'1m² ＝ ？',choices:['100cm²','1000cm²','10000cm²'],correct:2,hint:'100cm×100cm＝10000！'},
- {q:'水1Lの重さは？',choices:['100g','1kg','10kg'],correct:1,hint:'水は かさ＝重さ'},
- {q:'時速36km ＝ 秒速？',choices:['10m','36m','6m'],correct:0,hint:'36000m÷60÷60'},
- {q:'7dL ＝ ？',choices:['70mL','700mL','7000mL'],correct:1,hint:'1dL=100mL（コップ1ぱい）'},
- {q:'1km² ＝ ？',choices:['10ha','1000ha','100ha'],correct:2,hint:'km²→haも×100'},
- {q:'0.3時間 ＝ ？',choices:['18分','30分','3分'],correct:0,hint:'60分×0.3。時間は60進法'},
- {q:'cm³をdLになおすと、数は？',choices:['小さくなる（÷100）','大きくなる（×100）','かわらない'],correct:0,hint:'大きい単位へ行くと数は小さくなる。1dLの中に100cm³が入る'},
- {q:'300cm³ ＝ ？',choices:['30000dL','3dL','30dL'],correct:1,hint:'÷100。コップ3ぱい分'},
- {q:'6kL ＝ ？',choices:['6000m³','6m³','60m³'],correct:1,hint:'1kL＝1m³。名前がちがうだけで同じ量'},
- {q:'0.9L ＝ ？',choices:['90cm³','9000cm³','900cm³'],correct:2,hint:'小さい単位へ＝数は大きく。1L＝1000cm³で×1000'},
- {q:'5L ＝ ？',choices:['500cm³','5000cm³','50cm³'],correct:1,hint:'1L＝1000cm³（サイコロ1000こ）。500にするのはdLとまちがえたとき'},
- {q:'78000cm³ ＝ ？',choices:['78L','780L','7.8L'],correct:0,hint:'大きい単位へ＝数は小さく。÷1000'},
-];
-
-
-/* ══════════════ 単位の読み方（ふりがな）2026-12-15 あゆみ「cm³ こういうのに全部 読み仮名つけて」 ══════════════ */
+/* ══════════ ふりがな（12/15 あゆみ「全部 読み仮名つけて」） ══════════ */
 const YOMI={'km²':'へいほうキロメートル','cm²':'へいほうセンチメートル','m²':'へいほうメートル',
  'cm³':'りっぽうセンチメートル','m³':'りっぽうメートル','mm':'ミリメートル','cm':'センチメートル','km':'キロメートル','m':'メートル',
  'mL':'ミリリットル','dL':'デシリットル','kL':'キロリットル','L':'リットル','ha':'ヘクタール','a':'アール',
  'mg':'ミリグラム','kg':'キログラム','g':'グラム','t':'トン'};
 const YRE=/(?<![A-Za-z])(km²|cm²|m²|cm³|m³|mm|cm|km|mL|dL|kL|mg|kg|ha|m|L|a|g|t)(?![A-Za-z²³])/g;
-function furi(str){ // HTMLの文字の部分だけ、単位に<ruby>をつける（タグの中はさわらない）
-  return String(str).split(/(<[^>]*>)/).map(seg=>seg.startsWith('<')?seg:
-    seg.replace(YRE,u=>'<ruby>'+u+'<rt>'+YOMI[u]+'</rt></ruby>')).join('');
+function furi(str){return String(str).split(/(<[^>]*>)/).map(s=>s.startsWith('<')?s:
+  s.replace(YRE,u=>'<ruby>'+u+'<rt>'+YOMI[u]+'</rt></ruby>')).join('');}
+
+/* ══════════ 数 ══════════ */
+function fmt(n){return String(parseFloat(Number(n).toFixed(6)));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function mul(d){return d>=0?'×1'+'0'.repeat(d):'÷1'+'0'.repeat(-d);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ══════════ 問題 ══════════ */
+// 階段の問題：from→to（同じ仲間の単位）
+const LADDER_CARDS=['ha→a','a→ha','km²→ha','ha→km²','a→m²','m²→a','ha→m²','m²→cm²','cm²→m²',
+ 'L→dL','dL→L','dL→mL','mL→dL','L→mL','L→cm³','cm³→L','cm³→dL','dL→cm³','m³→L','L→m³','m³→cm³',
+ 'kg→g','g→kg','t→kg','kg→t','g→mg','km→m','m→km','m→cm','cm→m','cm→mm','mm→cm'];
+function ladderQ(id){
+  const [a,b]=id.split('→');const d=UNIT[a].e-UNIT[b].e;
+  let x,ans;
+  if(d>0){x=pick(d>=6?[2,3,0.5,0.4,1.2]:[2,3,4,5,7,0.5,0.3,1.2,2.5,12,0.08]);ans=fmt(x*Math.pow(10,d));}
+  else{ans=pick(d<=-6?[2,3,0.5,1.5]:[2,3,5,7,0.4,1.5,0.08,12,40,0.25]);x=fmt(ans*Math.pow(10,-d));ans=fmt(ans);}
+  const big=d>0?a:b,small=d>0?b:a,n=Math.pow(10,Math.abs(d));
+  return {fam:UNIT[a].f,from:a,to:b,d,q:fmt(x)+a+' ＝ □',u:b,ans,
+    ex:[a+' → '+b+' は '+mul(d)+'（0が'+Math.abs(d)+'こ '+(d>0?'ふえる':'へる')+'）',
+        fmt(x)+' '+(d>0?'×':'÷')+' '+fmt(n)+' ＝ '+ans,
+        '1'+big+' の中に 1'+small+' が '+fmt(n)+'こ 入る']};
 }
-function yomiOf(str){ // キャンバス用：その文字に出てくる単位の読み
-  const out=[];String(str).replace(YRE,u=>{out.push(YOMI[u]);return u;});return out.join('・');
+const SPECIAL={
+ 'kL=m³':()=>{const x=pick([2,3,5,0.4,1.5,12]);const r=Math.random()<.5;
+   return {fam:'kasa',from:r?'kL':'m³',to:r?'m³':'kL',d:0,q:x+(r?'kL':'m³')+' ＝ □',u:r?'m³':'kL',ans:fmt(x),
+     ex:['1kL と 1m³ は 名前がちがうだけで 同じ量','1m×1m×1mの箱に 水が 1000L ＝ 1kL 入る','だから 数は そのまま '+x]};},
+ '水L→kg':()=>{const x=pick([2,3,0.5,1.5,4]);return {fam:'mizu',q:'水 '+x+'L の重さ ＝ □',u:'kg',ans:fmt(x),ex:['水は 1L ＝ 1kg','（1cm³＝1g、1L＝1kg、1m³＝1t）']};},
+ '水cm³→g':()=>{const x=pick([300,250,80,1200,45]);return {fam:'mizu',q:'水 '+x+'cm³ の重さ ＝ □',u:'g',ans:fmt(x),ex:['水は 1cm³ ＝ 1g','サイコロ1こ分の水 ＝ 1円玉1まい']};},
+ '水m³→t':()=>{const x=pick([2,3,0.5,1.2]);return {fam:'mizu',q:'水 '+x+'m³ の重さ ＝ □',u:'t',ans:fmt(x),ex:['水は 1m³ ＝ 1t','1m³ ＝ 1000L ＝ 1000kg ＝ 1t']};},
+ '水kg→L':()=>{const x=pick([2,5,0.8,1.5]);return {fam:'mizu',q:'水 '+x+'kg のかさ ＝ □',u:'L',ans:fmt(x),ex:['水は 1kg ＝ 1L（ぎゃくも同じ）']};},
+ '時間→分':()=>{const x=pick([0.2,0.3,0.4,0.6,0.75,0.8,1.2,1.5,2.4]);const a=fmt(x*60);
+   return {fam:'jikan',q:x+'時間 ＝ □',u:'分',ans:a,ex:['1時間 ＝ 60分（時間は 60で くり上がる！）',x+' × 60 ＝ '+a,'×10 や ×100 にしないように']};},
+ '分→時間':()=>{const m=pick([6,12,15,18,24,30,36,42,45,48,54]);const a=fmt(m/60);
+   return {fam:'jikan',q:m+'分 ＝ □',u:'時間',ans:a,ex:['分→時間は ÷60（大きい単位へ＝数は小さく）',m+' ÷ 60 ＝ '+a]};},
+ '分→秒':()=>{const x=pick([1.5,2.5,0.4,3.2,0.25]);const a=fmt(x*60);
+   return {fam:'jikan',q:x+'分 ＝ □',u:'秒',ans:a,ex:['1分 ＝ 60秒',x+' × 60 ＝ '+a]};},
+ '時速→秒速':()=>{const v=pick([18,36,54,72,90,144]);const mm=v*1000,pm=fmt(mm/60),a=fmt(v/3.6);
+   return {fam:'jikan',q:'時速'+v+'km ＝ 秒速□',u:'m',ans:a,ex:['時速'+v+'km ＝ 1時間に '+mm+'m','1分では '+mm+' ÷ 60 ＝ '+pm+'m','1秒では '+pm+' ÷ 60 ＝ '+a+'m','ちかみち：時速→秒速は ÷3.6']};},
+ '秒速→時速':()=>{const s=pick([5,10,15,20,25]);const a=fmt(s*3.6);
+   return {fam:'jikan',q:'秒速'+s+'m ＝ 時速□',u:'km',ans:a,ex:['1秒に '+s+'m → 1分に '+s+'×60 ＝ '+s*60+'m','1時間に '+s*60+'×60 ＝ '+s*3600+'m ＝ '+a+'km','ちかみち：秒速→時速は ×3.6']};},
+ '時速→分速':()=>{const v=pick([3,6,12,30,48,60]);const a=fmt(v*1000/60);
+   return {fam:'jikan',q:'時速'+v+'km ＝ 分速□',u:'m',ans:a,ex:['時速'+v+'km ＝ 1時間に '+v*1000+'m','1分では '+v*1000+' ÷ 60 ＝ '+a+'m']};},
+ '分速→秒速':()=>{const v=pick([60,120,300,90,180]);const a=fmt(v/60);
+   return {fam:'jikan',q:'分速'+v+'m ＝ 秒速□',u:'m',ans:a,ex:['1分に '+v+'m → 1秒では '+v+' ÷ 60 ＝ '+a+'m']};},
+ 'mix:km²+a→ha':()=>{const x=pick([2,3,0.4,1.2]),y=pick([50,20,250,5]);const p=fmt(x*100),q=fmt(y/100),a=fmt(x*100+y/100);
+   return {fam:'mix',q:x+'km² ＋ '+y+'a ＝ □',u:'ha',ans:a,ex:['まず ぜんぶ ha にそろえる',x+'km² ＝ '+p+'ha（km²→ha は ×100）',y+'a ＝ '+q+'ha（a→ha は ÷100）',p+' ＋ '+q+' ＝ '+a]};},
+ 'mix:L−dL→mL':()=>{const x=pick([2,3,1.5]),y=pick([4,7,9,3]);const p=fmt(x*1000),q=fmt(y*100),a=fmt(x*1000-y*100);
+   return {fam:'mix',q:x+'L − '+y+'dL ＝ □',u:'mL',ans:a,ex:['まず ぜんぶ mL にそろえる',x+'L ＝ '+p+'mL（L→mL は ×1000）',y+'dL ＝ '+q+'mL（dL→mL は ×100）',p+' − '+q+' ＝ '+a]};},
+ 'mix:m³+L→L':()=>{const x=pick([2,0.5,1.2]),y=pick([300,40,250]);const p=fmt(x*1000),a=fmt(x*1000+y);
+   return {fam:'mix',q:x+'m³ ＋ '+y+'L ＝ □',u:'L',ans:a,ex:['まず ぜんぶ L にそろえる',x+'m³ ＝ '+p+'L（m³→L は ×1000）',p+' ＋ '+y+' ＝ '+a]};},
+ 'mix:kg+g→g':()=>{const x=pick([1.2,2,0.5,3]),y=pick([300,80,450]);const p=fmt(x*1000),a=fmt(x*1000+y);
+   return {fam:'mix',q:x+'kg ＋ '+y+'g ＝ □',u:'g',ans:a,ex:['まず ぜんぶ g にそろえる',x+'kg ＝ '+p+'g（kg→g は ×1000）',p+' ＋ '+y+' ＝ '+a]};},
+ 'mix:km−cm→m':()=>{const x=pick([3,5,2.4]),y=pick([150000,80000,120000]);const p=fmt(x*1000),q=fmt(y/100),a=fmt(x*1000-y/100);
+   return {fam:'mix',q:x+'km − '+y+'cm ＝ □',u:'m',ans:a,ex:['まず ぜんぶ m にそろえる',x+'km ＝ '+p+'m（km→m は ×1000）',y+'cm ＝ '+q+'m（cm→m は ÷100）',p+' − '+q+' ＝ '+a]};},
+};
+function makeQ(id){return SPECIAL[id]?Object.assign({id},SPECIAL[id]()):Object.assign({id,ladder:true},ladderQ(id));}
+// 新しい問題を出す順（テストで落とした ha・a・km²（12/13模試6）、かさ（12/15）を先に）
+const NEW_ORDER=['ha→a','a→ha','km²→ha','ha→km²','a→m²','m²→a','mix:km²+a→ha',
+ 'L→dL','dL→L','dL→mL','mL→dL','cm³→dL','dL→cm³','L→cm³','cm³→L','kL=m³','m³→L','L→m³','m³→cm³',
+ 'ha→m²','m²→cm²','cm²→m²','mix:L−dL→mL','mix:m³+L→L',
+ '時間→分','分→時間','時速→秒速','秒速→時速','時速→分速','分速→秒速','分→秒',
+ '水L→kg','水cm³→g','水m³→t','水kg→L','kg→g','g→kg','t→kg','kg→t','g→mg','mix:kg+g→g',
+ 'km→m','m→km','m→cm','cm→m','cm→mm','mm→cm','mix:km−cm→m'];
+function famOfId(id){return SPECIAL[id]?makeQ(id).fam:UNIT[id.split('→')[0]].f;}
+const PRACTICE=[['menseki','面積'],['kasa','かさ'],['jikan','時間・速さ'],['omosa','重さ・水'],['nagasa','長さ'],['mix','まぜ計算']];
+function inPractice(id,k){const f=famOfId(id);return k==='omosa'?(f==='omosa'||f==='mizu'):f===k;}
+
+/* ══════════ 記録（くりかえしの間かく） ══════════ */
+const KEY='tanidive-v2';
+const GAP=[0,1,2,4,7,14,30];      // 正解がつづくと 何日後に出すか
+const SIZE=6, NEW_MAX=3;           // 1日の問題数、1日に出す新しい問題の上限
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function addDays(s,n){const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
+let S={cards:{},day:'',newToday:0,doneToday:0,famRot:0,sound:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const TODAY=today();
+if(S.day!==TODAY){S.day=TODAY;S.newToday=0;S.doneToday=0;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function grade(id,ok){
+  const c=S.cards[id]||(S.cards[id]={b:0,st:0,n:0,w:0,due:TODAY});
+  c.n++;
+  if(ok){c.b=Math.min(c.b+1,GAP.length-1);c.st++;c.due=addDays(TODAY,GAP[c.b]);}
+  else{c.b=0;c.st=0;c.w++;c.due=addDays(TODAY,1);}
+  save();
 }
-/* ══════════════ エンジン ══════════════ */
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-let W,H,CX,CY,F,DPR;
-function resize(){
-  DPR=Math.min(devicePixelRatio||1,2);
-  W=innerWidth;H=innerHeight;
-  cv.width=W*DPR;cv.height=H*DPR;
-  cv.style.width=W+'px';cv.style.height=H+'px';
-  ctx.setTransform(DPR,0,0,DPR,0,0);
-  CX=W/2;CY=H/2;F=Math.min(W,H)*0.95;
-}
-addEventListener('resize',resize);resize();
-document.querySelectorAll('#titleScr .menu small').forEach(e=>{e.innerHTML=furi(e.innerHTML);});
-
-/* 状態: title / fly / card / outro / quiz / quizPass / judge / result */
-let state='title';
-let speed=CONF.idleSpeed, camX=0, camXTarget=0, camY=0, camYTarget=0;
-let flashT=0, flashCol='255,255,255', shakeT=0;
-let route=null, gateIdx=0, gate=null;      // 旅モード
-let qIdx=0, qGates=[], qScore=0, qChosen=-1, qOrder=[]; // クイズモード
-let accent='#7cc4ff';
-let sway=0;
-
-/* ── 粒子 ── */
-const parts=[],stars=[],sprites=[];
-function rnd(a,b){return a+Math.random()*(b-a);}
-for(let i=0;i<CONF.particles;i++){
-  const a=Math.random()*Math.PI*2, r=rnd(360,900);
-  parts.push({a,r,z:rnd(1,CONF.depth),tw:Math.random()*6});
-}
-for(let i=0;i<CONF.stars;i++){
-  stars.push({x:Math.random(),y:Math.random(),s:rnd(.4,1.6),tw:Math.random()*6});
-}
-
-/* ── ゲートオブジェクト ── */
-function makeGate(data,x,z){return {d:data,x:x||0,z:z||CONF.gateSpawnZ,rot:0,passed:false};}
-
-/* ── 描画ヘルパー ── */
-function proj(x,y,z){const s=F/z;return {x:CX+(x-camX)*s,y:CY+(y-camY)*s,s};}
-function hex2rgb(h){const n=parseInt(h.slice(1),16);return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255);}
-
-/* ── メインループ ── */
-let last=performance.now();
-function loop(t){
-  const dt=Math.min((t-last)/1000,.25);last=t; // タブ復帰やコマ落ち時も進行が破綻しない上限
-  sway+=dt;
-  update(dt);
-  draw(t/1000);
-  requestAnimationFrame(loop);
-}
-
-function update(dt){
-  // 速度の目標値へなめらかに
-  let target=CONF.idleSpeed;
-  if(state==='fly'){
-    target=CONF.baseSpeed;
-    if(gate&&gate.z<620)target=CONF.baseSpeed*.45; // ゲート直前は減速して見せる
+function buildToday(){
+  const due=Object.keys(S.cards).filter(id=>S.cards[id].due<=TODAY&&(SPECIAL[id]||LADDER_CARDS.includes(id)))
+    .sort((a,b)=>S.cards[a].b-S.cards[b].b||S.cards[b].w-S.cards[a].w);
+  const set=due.slice(0,SIZE);
+  for(const id of NEW_ORDER){
+    if(set.length>=SIZE||S.newToday>=NEW_MAX)break;
+    if(!S.cards[id]){set.push(id);S.newToday++;}
   }
-  if(state==='quiz'){
-    target=CONF.quizSpeed;
-    if(qGates.length&&qGates[0].z<1500)target=0;  // 選ぶまでホバリング
+  if(set.length<SIZE){ // まだ足りない → 前にやった問題の中から、なれていない順
+    const rest=Object.keys(S.cards).filter(id=>!set.includes(id)).sort((a,b)=>S.cards[a].b-S.cards[b].b);
+    for(const id of rest){if(set.length>=SIZE)break;set.push(id);}
   }
-  if(state==='quizPass')target=CONF.boostSpeed*.8;
-  if(boostT>0){boostT-=dt;target=CONF.boostSpeed;}
-  speed+=(target-speed)*Math.min(dt*3.2,1);
-  camX+=(camXTarget-camX)*Math.min(dt*5,1);
-  camY+=(camYTarget-camY)*Math.min(dt*5,1);
-
-  // 粒子
-  for(const p of parts){
-    p.z-=speed*dt;
-    if(p.z<1){p.z+=CONF.depth;p.a=Math.random()*Math.PI*2;p.r=rnd(360,900);}
-  }
-  // 倍率スプライト
-  for(let i=sprites.length-1;i>=0;i--){
-    sprites[i].z-=speed*dt;
-    if(sprites[i].z<20)sprites.splice(i,1);
-  }
-  // ゲート接近
-  if(state==='fly'&&gate){
-    gate.z-=speed*dt;gate.rot+=dt*.5;
-    if(gate.z<=52){passGate();}
-  }
-  if(state==='quiz'||state==='quizPass'){
-    for(const g of qGates){
-      g.z-=speed*dt;g.rot+=dt*.5;
-      if(state==='quiz')g.z=Math.max(g.z,1250); // 選ぶまで通り過ぎない床（3つ並んで見える距離）
-    }
-    if(state==='quizPass'&&qGates.length&&qGates[0].z<=60)judgeQuiz();
-  }
-  if(flashT>0)flashT-=dt*2.2;
-  if(shakeT>0)shakeT-=dt*2.5;
-}
-
-/* ── 描画 ── */
-function draw(t){
-  // 背景
-  const g=ctx.createRadialGradient(CX,CY,0,CX,CY,Math.max(W,H)*.75);
-  g.addColorStop(0,'#0d1436');g.addColorStop(.55,'#070c24');g.addColorStop(1,'#03040f');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-
-  ctx.save();
-  if(shakeT>0)ctx.translate(rnd(-14,14)*shakeT,rnd(-14,14)*shakeT);
-  const swx=Math.sin(sway*.6)*8, swy=Math.cos(sway*.45)*6; // ふわっとした揺れ
-  ctx.translate(swx,swy);
-
-  // 背景の星（ゆっくりまたたく）
-  for(const s of stars){
-    const al=.25+.35*Math.abs(Math.sin(t*1.3+s.tw));
-    ctx.fillStyle='rgba(200,215,255,'+al*s.s+')';
-    ctx.fillRect(s.x*W,s.y*H,s.s,s.s);
-  }
-
-  const rgb=hex2rgb(accent);
-  // トンネル粒子（奥から手前へ）
-  const sorted=parts.slice().sort((a,b)=>b.z-a.z);
-  for(const p of sorted){
-    const px=Math.cos(p.a)*p.r, py=Math.sin(p.a)*p.r*.72;
-    const q=proj(px,py,p.z);
-    if(q.x<-60||q.x>W+60||q.y<-60||q.y>H+60)continue;
-    const near=1-p.z/CONF.depth;
-    const size=Math.max(.6,q.s*rnd(2.4,2.4)+near*2);
-    const tw=.55+.45*Math.sin(t*2+p.tw);
-    ctx.fillStyle='rgba('+rgb+','+(near*.75*tw+.06)+')';
-    ctx.beginPath();ctx.arc(q.x,q.y,size,0,7);ctx.fill();
-    // スピード感のある尾（速いときだけ）
-    if(speed>1500){
-      const q2=proj(px,py,p.z+speed*.045);
-      ctx.strokeStyle='rgba('+rgb+','+near*.35+')';
-      ctx.lineWidth=size*.8;
-      ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q2.x,q2.y);ctx.stroke();
-    }
-  }
-
-  // 倍率スプライト
-  for(const sp of sprites){
-    const q=proj(sp.x,sp.y,sp.z);
-    const fs=Math.min(200,q.s*46);
-    ctx.font='800 '+fs+'px "Hiragino Sans",sans-serif';
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillStyle='rgba(255,210,79,'+Math.min(.9,(1-sp.z/CONF.depth)*1.1)+')';
-    ctx.fillText(sp.txt,q.x,q.y);
-  }
-
-  // ゲート
-  if(state==='fly'&&gate)drawGate(gate,accent,t,null);
-  if(state==='quiz'||state==='quizPass'){
-    for(let i=0;i<qGates.length;i++){
-      const col=(state==='quizPass'&&i===qChosen)?'#ffffff':accent;
-      drawGate(qGates[i],col,t,qGates[i].label);
-    }
-  }
-
-  ctx.restore();
-
-  // 周辺減光
-  const v=ctx.createRadialGradient(CX,CY,Math.min(W,H)*.32,CX,CY,Math.max(W,H)*.78);
-  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,10,.55)');
-  ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
-
-  // フラッシュ
-  if(flashT>0){
-    ctx.fillStyle='rgba('+flashCol+','+Math.max(0,flashT)*.85+')';
-    ctx.fillRect(0,0,W,H);
-  }
+  for(const id of NEW_ORDER){if(set.length>=SIZE)break;if(!set.includes(id))set.push(id);}
+  save();
+  return shuffle(set);
 }
 
-function drawGate(g,color,t,label){
-  const q=proj(g.x,g.y||0,g.z);
-  const R=Math.max(6,260*q.s);
-  if(R>Math.max(W,H)*2)return;
-  const rgb=hex2rgb(color);
-  const glow=Math.min(1,1-g.z/CONF.depth+.15);
-  // 外リング
-  ctx.save();
-  ctx.shadowColor=color;ctx.shadowBlur=26*glow;
-  ctx.strokeStyle='rgba('+rgb+','+(0.9*glow)+')';
-  ctx.lineWidth=Math.max(1.5,R*.045);
-  ctx.beginPath();ctx.arc(q.x,q.y,R,0,7);ctx.stroke();
-  // 回転する点線リング
-  ctx.setLineDash([R*.14,R*.11]);
-  ctx.lineDashOffset=-t*R*.5*(g.rot?1:1);
-  ctx.strokeStyle='rgba(255,255,255,'+(0.5*glow)+')';
-  ctx.lineWidth=Math.max(1,R*.018);
-  ctx.beginPath();ctx.arc(q.x,q.y,R*1.13,0,7);ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.restore();
-  // 中の絵文字＋単位
-  ctx.textAlign='center';
-  if(g.d.emoji){
-    ctx.font=(R*.62)+'px sans-serif';ctx.textBaseline='middle';
-    ctx.globalAlpha=Math.min(1,glow+.15);
-    ctx.fillText(g.d.emoji,q.x,q.y-R*.12);
-    ctx.globalAlpha=1;
-  }
-  ctx.font='800 '+Math.max(9,R*.3)+'px "Hiragino Sans",sans-serif';
-  ctx.textBaseline='middle';
-  ctx.save();ctx.shadowColor=color;ctx.shadowBlur=14;
-  ctx.fillStyle='#fff';
-  ctx.fillText(g.d.unit||'',q.x,q.y+R*.42);
-  const gy=yomiOf(g.d.unit||'');
-  if(gy){ctx.font='700 '+Math.max(8,R*.13)+'px "Hiragino Sans",sans-serif';ctx.fillText(gy,q.x,q.y+R*.66);}
-  ctx.restore();
-  // クイズの選択肢ラベル（リングの中央）
-  if(label){
-    ctx.font='800 '+Math.max(10,R*.24)+'px "Hiragino Sans",sans-serif';
-    ctx.save();ctx.shadowColor=color;ctx.shadowBlur=12;
-    ctx.fillStyle='#fff';
-    ctx.fillText(label,q.x,q.y);
-    const ly=yomiOf(label);
-    if(ly){ctx.font='700 '+Math.max(8,R*.12)+'px "Hiragino Sans",sans-serif';ctx.fillText(ly,q.x,q.y+R*.26);}
-    ctx.restore();
-  }
+/* ハブ同期（星座マスターと同じしくみ） tD_日付=[開いた,答えた,正解,[×のID],階段○,階段数] */
+const TD_URL=(window.HUB_CONFIG&&window.HUB_CONFIG.syncUrl)||'';
+let tdRec=[0,0,0,[],0,0];
+try{const o=JSON.parse(localStorage.getItem('tanidive-log')||'null');if(o&&o.day===TODAY&&Array.isArray(o.v))tdRec=o.v;}catch(e){}
+let tdTimer=null;
+function tdSave(){
+  try{localStorage.setItem('tanidive-log',JSON.stringify({day:TODAY,v:tdRec}));}catch(e){}
+  if(!TD_URL)return;
+  clearTimeout(tdTimer);
+  tdTimer=setTimeout(()=>{fetch(TD_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify({['tD_'+TODAY]:{v:tdRec,t:Date.now()}})}).catch(()=>{});},1500);
 }
+tdRec[0]++;tdSave();
 
-/* ══════════════ 旅モード ══════════════ */
-let boostT=0;
-function startRoute(key){
-  route=ROUTES[key];accent=route.color;gateIdx=0;
-  hideAll();
-  document.getElementById('exitBtn').classList.add('on');
-  document.getElementById('hud').classList.add('on');
-  updateHud('これから <b>'+route.name+'</b> へ');
-  gate=makeGate(route.gates[0],0,1900);
-  state='fly';speed=CONF.baseSpeed*.6;
+/* ══════════ 音（のぼった段の数だけ鳴る） ══════════ */
+let AC=null;
+const NOTES=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
+function tone(f,t0,dur,type,vol){
+  if(!S.sound)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;
+    o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.18,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.05);
+  }catch(e){}
 }
-function passGate(){
-  flashT=1;flashCol='255,255,255';
-  gate.passed=true;
-  const d=route.gates[gateIdx];
-  updateHud('いま <b>'+furi(d.unit)+'</b> の世界');
-  // カード表示
-  const inEl=document.getElementById('gateCardIn');
-  inEl.innerHTML=(d.mult?'<div class="mult">'+d.mult+'</div>':'')
-   +'<div class="unit" style="color:'+route.color+'">'+furi(d.unit)+'</div>'
-   +'<div class="eq">'+furi(d.eq)+'</div>'
-   +'<div class="anchor"><span class="em">'+d.emoji+'</span>'+furi(d.anchor)+'</div>'
-   +(d.warn?'<div class="warn">'+furi(d.warn)+'</div>':'')
-   +'<button class="gobtn" onclick="nextGate()">'
-   +(gateIdx<route.gates.length-1?'⏩ さらに奥へダイブ！':'🏁 旅のまとめへ')+'</button>';
-  document.getElementById('gateCard').classList.add('on');
-  state='card';
-}
-function nextGate(){
-  document.getElementById('gateCard').classList.remove('on');
-  gateIdx++;
-  if(gateIdx>=route.gates.length){showOutro();return;}
-  const d=route.gates[gateIdx];
-  gate=makeGate(d);
-  state='fly';boostT=.9;
-  // 倍率の文字が飛んでくる
-  if(d.mult)for(let i=0;i<7;i++){
-    const a=Math.random()*Math.PI*2,r=rnd(200,700);
-    sprites.push({txt:d.mult,x:Math.cos(a)*r,y:Math.sin(a)*r*.6,z:rnd(900,CONF.depth)});
-  }
-}
-function showOutro(){
-  const o=document.getElementById('outroIn');
-  o.innerHTML='<div style="font-size:15px;color:#9fb2e8;margin-bottom:6px;">🏁 '+route.name+'・完走！</div>'
-   +'<div class="ladder">'+furi(route.ladder)+'</div>'
-   +'<div class="msg">'+furi(route.outro)+'</div>'
-   +'<button class="gobtn" onclick="toTitle()">🌌 マップにもどる</button>';
-  document.getElementById('outroScr').classList.add('on');
-  state='outro';updateHud('');
-  document.getElementById('hud').classList.remove('on');
-}
-function updateHud(html){
-  document.getElementById('hudNow').innerHTML=html||'';
-  const dots=document.getElementById('hudDots');
-  if(route){
-    dots.innerHTML=route.gates.map((_,i)=>'<span class="'+(i<=gateIdx&&(state!=='fly'||i<gateIdx)?'done':'')+'"></span>').join('');
-  }
-}
+function climbSound(n,down){for(let i=0;i<n;i++){const k=down?n-1-i:i;tone(NOTES[Math.min(k,10)],i*.13,.35,'triangle');}}
+function okSound(){tone(1047,0,.25);tone(1568,.09,.4);}
+function ngSound(){tone(220,0,.35,'triangle',.15);tone(196,.12,.4,'triangle',.12);}
+function fanfare(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.5,'triangle'));}
+function flash(col){const f=document.getElementById('flash');f.style.background=col;f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
+function toggleSound(){S.sound=!S.sound;save();renderSnd();if(S.sound)okSound();}
+function renderSnd(){document.getElementById('sndBtn').textContent=S.sound?'🔊 音あり':'🔇 音なし';}
 
-/* ══════════════ クイズモード ══════════════ */
-function startQuiz(){
-  accent='#c49bff';qIdx=0;qScore=0;
-  hideAll();
-  document.getElementById('exitBtn').classList.add('on');
-  document.getElementById('quizHud').classList.add('on');
-  document.getElementById('quizTip').classList.add('on');
-  nextQuestion(true);
+/* ══════════ 画面 ══════════ */
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');scrollTo(0,0);}
+function goHome(){
+  const due=Object.values(S.cards).filter(c=>c.due<=addDays(TODAY,1)).length;
+  $('stDone').textContent=S.doneToday;
+  $('stMaster').textContent=Object.values(S.cards).filter(c=>c.b>=3).length;
+  $('stDue').textContent=due;
+  $('todaySub').textContent=S.doneToday>=SIZE?'きょうの分はおわり！ おまけでもう6問':'階段づくり → 6問（3分くらい）';
+  renderSnd();show('home');
 }
-function nextQuestion(first){
-  if(qIdx>=QUIZ.length){showResult();return;}
-  const item=QUIZ[qIdx];
-  // 選択肢の位置をシャッフル（縦画面では三角形に配置）
-  qOrder=[0,1,2].sort(()=>Math.random()-.5);
-  const pos=(W<H)?[[-310,250],[0,-280],[310,250]]:[[-520,0],[0,0],[520,0]];
-  qGates=qOrder.map((ci,i)=>{
-    const gg=makeGate({unit:'',emoji:''},pos[i][0],CONF.gateSpawnZ+(first?400:0));
-    gg.y=pos[i][1];gg.label=item.choices[ci];gg.ci=ci;
-    return gg;
+$('famBtns').innerHTML=PRACTICE.map(([k,n])=>'<button class="pill" style="border-color:'+famOf(k).color+'" onclick="startPractice(\''+k+'\')">'+n+'</button>').join('');
+$('ladBtns').innerHTML=Object.keys(FAM).map(k=>'<button class="pill" style="border-color:'+FAM[k].color+'" onclick="viewLadder(\''+k+'\')">'+FAM[k].name+'</button>').join('');
+
+/* 階段のHTML。from,to があればその間を光らせる準備 */
+function unitLabel(s){return furi(s.u+(s.al?' <span style="font-size:.6em;color:#cfd9ff">＝'+s.al+'</span>':''));}
+function ladderHTML(k,opt){
+  opt=opt||{};const F=FAM[k],st=F.steps.slice().reverse();let h='';
+  st.forEach((s,i)=>{
+    h+='<div class="lstep" data-u="'+s.u+'" style="--c:'+F.color+'"><span class="em">'+s.em+'</span><span class="u" style="color:'+F.color+'">'+unitLabel(s)+'</span><span class="an">'+s.an+'</span></div>';
+    if(i<st.length-1){const d=s.e-st[i+1].e;h+='<div class="lgap"><span class="m'+(opt.hideGaps?' q':'')+'" data-gap="'+i+'" data-d="'+d+'">'+(opt.hideGaps?'？':'×1'+'0'.repeat(d))+'</span></div>';}
   });
-  qChosen=-1;camXTarget=0;camYTarget=0;
-  document.getElementById('quizQ').innerHTML='Q'+(qIdx+1)+'　'+furi(item.q);
-  document.getElementById('quizMeta').textContent='せいかい '+qScore+' ／ '+QUIZ.length+'問中';
-  state='quiz';
+  return h;
 }
-function chooseGate(i){
-  if(state!=='quiz')return;
-  qChosen=i;camXTarget=qGates[i].x;camYTarget=qGates[i].y||0;
-  state='quizPass';
-  document.getElementById('quizTip').classList.remove('on');
+function stepEls(root){return [...root.querySelectorAll('.lstep')];}
+function idxOf(k,u){const st=FAM[k].steps.slice().reverse();return st.findIndex(s=>s.u===u||s.al===u);}
+/* from→to の間を、1段ずつ光らせて音を鳴らす */
+function animatePath(root,k,from,to){
+  const els=stepEls(root),a=idxOf(k,from),b=idxOf(k,to);
+  els.forEach((e,i)=>e.classList.toggle('dim',i<Math.min(a,b)||i>Math.max(a,b)));
+  const gaps=[...root.querySelectorAll('.lgap .m')];
+  const dir=b>a?1:-1;let t=0,note=0;
+  els[a].classList.add('lit');
+  for(let i=a;i!==b;i+=dir){
+    const g=gaps[Math.min(i,i+dir)];const d=+g.dataset.d;
+    for(let z=0;z<d;z++){const nn=note++;setTimeout(()=>tone(NOTES[Math.min(nn,10)],0,.3,'triangle'),t);t+=130;}
+    const ii=i+dir;setTimeout(()=>{g.classList.add('ok');els[ii].classList.add('lit');},t);t+=120;
+  }
 }
-function judgeQuiz(){
-  const item=QUIZ[qIdx];
-  const ok=(qGates[qChosen].ci===item.correct);
-  const jm=document.getElementById('judgeMark'),jt=document.getElementById('judgeTxt');
-  if(ok){
-    qScore++;flashT=1;flashCol='120,255,170';
-    jm.textContent='⭕';jm.style.color='#7cff9e';
-    jt.innerHTML='せいかい！　<b>'+furi(item.q.replace(' ＝ ？','').replace('？','')+' ＝ '+item.choices[item.correct])+'</b>';
-    jt.style.border='1.5px solid rgba(124,255,158,.6)';
+function viewLadder(k){
+  $('viewChip').textContent='🪜 '+FAM[k].name+'の階段';
+  $('viewLad').innerHTML=ladderHTML(k);
+  $('viewNote').innerHTML=furi(FAM[k].note);
+  show('view');
+  const els=stepEls($('viewLad'));
+  els.forEach((e,i)=>setTimeout(()=>{e.classList.add('lit');tone(NOTES[els.length-1-i],0,.3,'triangle');},250+i*160));
+}
+
+/* ══════════ ① 階段づくり ══════════ */
+let BK=null,bGaps=[],bI=0,bOk=0,queue=[],mode='today';
+function startToday(){mode='today';queue=buildToday();startBuild();}
+function startPractice(k){
+  mode='practice';
+  let ids=NEW_ORDER.filter(id=>inPractice(id,k));
+  ids.sort((a,b)=>((S.cards[a]||{b:-1}).b)-((S.cards[b]||{b:-1}).b)+(Math.random()-.5));
+  queue=shuffle(ids.slice(0,SIZE));
+  if(FAM[k]){startBuild(k);}else{startQuiz();}
+}
+function startBuild(k){
+  if(!k){ // 今日の問題にいちばん多い仲間の階段。なければ日がわりで
+    const cnt={};queue.forEach(id=>{const f=famOfId(id);if(FAM[f])cnt[f]=(cnt[f]||0)+1;});
+    const ks=Object.keys(FAM);
+    k=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||ks[S.famRot%ks.length];
+    S.famRot++;save();
+  }
+  BK=k;bI=0;bOk=0;
+  $('buildChip').textContent='🪜 '+FAM[k].name+'の階段づくり';
+  $('buildLad').innerHTML=ladderHTML(k,{hideGaps:true});
+  bGaps=[...$('buildLad').querySelectorAll('.lgap .m')].reverse(); // 下（小さい単位）から組む
+  $('buildNext').style.display='none';
+  const els=stepEls($('buildLad'));els[els.length-1].classList.add('lit');
+  show('build');askGap();
+}
+function askGap(){
+  if(bI>=bGaps.length){
+    $('buildAsk').innerHTML='🪜 階段 完成！<small>'+bOk+' / '+bGaps.length+' こ 自分で思い出せた</small>';
+    $('buildCh').innerHTML='';$('buildNext').style.display='block';
+    tdRec[4]+=bOk;tdRec[5]+=bGaps.length;tdSave();
+    const els=stepEls($('buildLad'));els.forEach((e,i)=>setTimeout(()=>e.classList.add('lit'),i*90));
+    fanfare();return;
+  }
+  const g=bGaps[bI];g.classList.add('q');
+  const st=FAM[BK].steps,lo=st[bI],hi=st[bI+1];
+  $('buildAsk').innerHTML=furi('1'+hi.u+' の中に 1'+lo.u+' は いくつ？')+'<small>下から1段ずつ組んでいこう</small>';
+  $('buildCh').innerHTML=[1,2,3,4].map(d=>'<button class="ch" onclick="answerGap(this,'+d+')">×1'+'0'.repeat(d)+'</button>').join('');
+}
+let gapMiss=false;
+function lock(){document.querySelectorAll('.ch').forEach(b=>b.disabled=true);}
+function answerGap(btn,d){
+  const g=bGaps[bI],right=+g.dataset.d;
+  if(d===right){
+    lock();
+    btn.classList.add('good');g.classList.remove('q');g.textContent='×1'+'0'.repeat(d);g.classList.add('ok');
+    if(!gapMiss)bOk++;gapMiss=false;
+    const els=stepEls($('buildLad'));els[els.length-2-bI].classList.add('lit');
+    climbSound(d);flash('rgba(255,210,79,.25)');
+    bI++;setTimeout(askGap,180+d*130);
   }else{
-    flashT=1;flashCol='255,90,90';shakeT=1;
-    jm.textContent='❌';jm.style.color='#ff8f8f';
-    jt.innerHTML='ざんねん…　正解は <b style="color:#7cff9e">'+furi(item.choices[item.correct])+'</b><br><span style="font-size:.85em;color:#ffe9b0">💡 '+furi(item.hint)+'</span>';
-    jt.style.border='1.5px solid rgba(255,120,120,.6)';
+    btn.classList.add('bad');gapMiss=true;ngSound();
   }
-  document.getElementById('judge').classList.add('on');
-  qGates=[];state='judge';
-  setTimeout(()=>{
-    document.getElementById('judge').classList.remove('on');
-    qIdx++;camXTarget=0;camX=0;camYTarget=0;camY=0;
-    nextQuestion(false);
-  },ok?1400:2600);
 }
-function showResult(){
-  document.getElementById('quizHud').classList.remove('on');
-  let rank,msg;
-  if(qScore===QUIZ.length){rank='🏆';msg='単位マスター認定！かんぺき！';}
-  else if(qScore>=8){rank='🥇';msg='あと一歩でマスター！';}
-  else if(qScore>=6){rank='🥈';msg='いい感じ！まちがえたゲートだけ復習しよう';}
-  else{rank='🌱';msg='トンネルの旅（長さ・面積・かさ・重さ)をもう1周してから再挑戦！';}
-  document.getElementById('resultIn').innerHTML=
-   '<div class="rank">'+rank+'</div>'
-   +'<div class="rtitle">'+qScore+' ／ '+QUIZ.length+' 問せいかい</div>'
-   +'<div class="rscore">'+msg+'</div>'
-   +'<button class="gobtn" onclick="startQuiz()">🔁 もういちど</button> '
-   +'<button class="gobtn" style="background:linear-gradient(135deg,#cfd8ff,#9fb2e8)" onclick="toTitle()">🌌 マップへ</button>';
-  document.getElementById('resultScr').classList.add('on');
-  state='result';
-}
+function afterBuild(){startQuiz();}
 
-/* ══════════════ 共通 ══════════════ */
-function hideAll(){
-  ['titleScr','gateCard','outroScr','resultScr'].forEach(id=>document.getElementById(id).classList.remove('on'));
-  ['hud','quizHud','quizTip'].forEach(id=>document.getElementById(id).classList.remove('on'));
-  document.getElementById('judge').classList.remove('on');
-  sprites.length=0;
+/* ══════════ ② 問題 ══════════ */
+let qi=0,Q=null,typed='',firstMiss=false,retry=[],results=[],stepMode=false;
+function startQuiz(){qi=0;results=[];retry=[];show('quiz');nextQ();}
+function renderDots(){
+  const total=queue.length;
+  $('dots').innerHTML=queue.map((_,i)=>'<span class="'+(i<results.length?(results[i]?'ok':'ng'):(i===qi?'now':''))+'"></span>').join('');
 }
-function toTitle(){
-  hideAll();
-  document.getElementById('exitBtn').classList.remove('on');
-  document.getElementById('titleScr').classList.add('on');
-  state='title';route=null;gate=null;qGates=[];camX=0;camXTarget=0;camY=0;camYTarget=0;accent='#7cc4ff';
-  flashT=0;shakeT=0;speed=CONF.idleSpeed;
+function nextQ(){
+  if(qi>=queue.length){
+    if(retry.length){queue=queue.concat(retry.map(id=>'↺'+id));retry=[];} // まちがえたのを さいごに もう1回
+    else return finish();
+  }
+  let id=queue[qi];const again=id.startsWith('↺');if(again)id=id.slice(1);
+  Q=makeQ(id);Q.again=again;typed='';firstMiss=false;
+  const c=S.cards[id];
+  stepMode=Q.ladder&&!(c&&c.st>=2);   // なれるまでは 考える順番を1つずつ
+  renderDots();renderQ();
+  if(stepMode)askBig();else askType();
 }
-
-/* クリック／タップでゲート選択 */
-cv.addEventListener('pointerdown',e=>{
-  if(state!=='quiz')return;
-  const x=e.clientX,y=e.clientY;
-  let best=-1,bd=1e9;
-  qGates.forEach((g,i)=>{
-    const q=proj(g.x,g.y||0,g.z);const R=260*q.s;
-    const d=Math.hypot(x-q.x,y-q.y);
-    if(d<R*1.5&&d<bd){bd=d;best=i;}
-  });
-  if(best>=0)chooseGate(best);
-});
+function renderQ(){
+  const [l,r]=Q.q.split('□');
+  $('qtxt').innerHTML=furi(l)+'<span class="box'+(typed?'':' empty')+'">'+(typed||'？')+'</span>'+furi(r+Q.u);
+}
+function tagHTML(){
+  const F=famOf(Q.fam);let t='<span class="tag" style="border:1px solid '+F.color+';color:'+F.color+'">'+F.name+'</span>';
+  if(Q.again)t+='<span class="tag" style="border:1px solid #ff8f8f;color:#ff8f8f">もう1回</span>';
+  else if(!stepMode&&Q.ladder)t+='<span class="tag" style="border:1px solid #9fe0ff;color:#9fe0ff">⚡ステップなし</span>';
+  else if(!S.cards[Q.id])t+='<span class="tag" style="border:1px solid #ffe9b0;color:#ffe9b0">はじめて</span>';
+  return t;
+}
+/* ステップ1：どっちが大きい単位？ */
+function askBig(){
+  const opts=shuffle([Q.from,Q.to]);
+  $('qbody').innerHTML='<div class="ask">'+tagHTML()+'<br>① どっちが 大きい単位？</div><div class="choices">'
+   +opts.map(u=>{const s=FAM[Q.fam].steps.find(x=>x.u===u||x.al===u);return '<button class="ch" onclick="ansBig(this,\''+u+'\')">'+furi(u)+'<small>'+s.em+' '+s.an+'</small></button>';}).join('')+'</div><div id="fb"></div>';
+}
+function ansBig(btn,u){
+  const big=Q.d>0?Q.from:Q.to;
+  lock();
+  if(u===big){btn.classList.add('good');okSound();setTimeout(askDir,350);}
+  else{btn.classList.add('bad');ngSound();firstMiss=true;
+    $('fb').innerHTML='<div class="note">'+furi('1'+big+' の中に 1'+(u)+' が たくさん入る。だから '+big+' が大きい')+'</div><button class="next" onclick="askDir()">わかった</button>';}
+}
+/* ステップ2：数は大きくなる？小さくなる？ */
+function askDir(){
+  $('qbody').innerHTML='<div class="ask">'+tagHTML()+'<br>② '+furi(Q.from+' → '+Q.to+' にすると、数は？')+'<small>'+furi((Q.d>0?Q.from+' は大きい → '+Q.to+' は小さい':Q.from+' は小さい → '+Q.to+' は大きい'))+'</small></div><div class="choices">'
+   +'<button class="ch" onclick="ansDir(this,1)">大きくなる<small>（×）</small></button><button class="ch" onclick="ansDir(this,-1)">小さくなる<small>（÷）</small></button></div><div id="fb"></div>';
+}
+function ansDir(btn,s){
+  lock();
+  if(s===Math.sign(Q.d)){btn.classList.add('good');okSound();setTimeout(askZeros,350);}
+  else{btn.classList.add('bad');ngSound();firstMiss=true;
+    $('fb').innerHTML='<div class="note">'+(Q.d>0?'<b>小さい単位にすると、数は大きくなる</b><br>'+furi('（1'+Q.from+' の中に 小さい '+Q.to+' がたくさん入るから）'):'<b>大きい単位にすると、数は小さくなる</b><br>'+furi('（小さい '+Q.from+' を たくさん集めて やっと1'+Q.to+'）'))+'</div><button class="next" onclick="askZeros()">わかった</button>';}
+}
+/* ステップ3：いくつ倍？（階段を見ながら） */
+function askZeros(){
+  const n=Math.abs(Q.d);const cand=shuffle([n].concat(shuffle([1,2,3,4,6].filter(x=>x!==n)).slice(0,2))).sort((a,b)=>a-b);
+  const sg=Q.d>0?'×':'÷';
+  $('qbody').innerHTML='<div class="ask">'+tagHTML()+'<br>③ '+furi(Q.from+' → '+Q.to+' は 何倍？')+'<small>思い出せなければ 下の階段を見てOK</small></div><div class="choices">'
+   +cand.map(x=>'<button class="ch" onclick="ansZeros(this,'+x+')">'+sg+'1'+'0'.repeat(x)+'</button>').join('')
+   +'</div><div id="fb"></div><div class="lad" id="miniLad" style="margin-top:14px">'+ladderHTML(Q.fam)+'</div>';
+}
+function ansZeros(btn,x){
+  lock();
+  if(x===Math.abs(Q.d)){btn.classList.add('good');animatePath($('miniLad'),Q.fam,Q.from,Q.to);setTimeout(askType,400+x*140);}
+  else{btn.classList.add('bad');ngSound();firstMiss=true;
+    animatePath($('miniLad'),Q.fam,Q.from,Q.to);
+    $('fb').innerHTML='<div class="note">'+furi('階段を1段ずつ：'+Q.from+' → '+Q.to+' は <b>'+mul(Q.d)+'</b>（0が'+Math.abs(Q.d)+'こ）')+'</div><button class="next" onclick="askType()">わかった</button>';}
+}
+/* ステップ4（ステップなしのときは これだけ）：数を打つ */
+function askType(){
+  const sg=Q.ladder&&stepMode?'<small>'+furi(Q.from+' → '+Q.to+' は '+mul(Q.d))+'</small>':'';
+  $('qbody').innerHTML='<div class="ask">'+tagHTML()+'<br>'+(stepMode?'④ 答えを打とう':'答えを打とう')+sg+'</div>'
+   +'<div class="pad">'+['7','8','9','4','5','6','1','2','3','0','.','⌫'].map(k=>'<button onclick="key(\''+k+'\')">'+k+'</button>').join('')
+   +'<button class="go" onclick="submit()">こたえる</button></div>';
+}
+function key(k){
+  if(!$('qbody').querySelector('.pad'))return;
+  if(k==='⌫')typed=typed.slice(0,-1);
+  else if(k==='.'){if(!typed.includes('.'))typed=(typed||'0')+'.';}
+  else if(typed.replace('.','').length<10)typed=(typed==='0'?'':typed)+k;
+  renderQ();
+}
 addEventListener('keydown',e=>{
-  if(state!=='quiz')return;
-  if(e.key==='1'||e.key==='ArrowLeft')chooseGate(0);
-  if(e.key==='2'||e.key==='ArrowUp')chooseGate(1);
-  if(e.key==='3'||e.key==='ArrowRight')chooseGate(2);
+  if(!$('quiz').classList.contains('on'))return;
+  if(/^[0-9.]$/.test(e.key))key(e.key);
+  else if(e.key==='Backspace')key('⌫');
+  else if(e.key==='Enter'&&$('qbody').querySelector('.pad'))submit();
 });
-
-requestAnimationFrame(loop);
+function submit(){
+  if(!typed||!$('qbody').querySelector('.pad'))return;
+  const ok=fmt(typed)===fmt(Q.ans)&&!isNaN(parseFloat(typed));
+  const first=!Q.again;
+  if(first){
+    const good=ok&&!firstMiss;
+    grade(Q.id,good);results.push(good);
+    tdRec[1]++;if(good)tdRec[2]++;else if(tdRec[3].length<40)tdRec[3].push(Q.id);tdSave();
+    if(!good)retry.push(Q.id);
+  }
+  const F=famOf(Q.fam);
+  const exHTML='<div class="ex"><div>'+furi(Q.q.replace('□',Q.ans)+Q.u)+'</div>'+Q.ex.map(x=>'<div>'+furi(x)+'</div>').join('')+'</div>';
+  if(ok){
+    flash(F.color+'55');
+    okSound();
+    $('qbody').innerHTML='<div class="res ok">⭕ せいかい！'+(firstMiss?'<br><span style="font-size:14px;color:#ffe9b0">（とちゅうで まちがえたから、あしたも出るよ）</span>':'')+'</div>'
+     +(firstMiss||Q.again||!Q.ladder?exHTML:'')
+     +(Q.ladder?'<div class="lad" id="miniLad">'+ladderHTML(Q.fam)+'</div>':'')
+     +'<button class="next" onclick="qi++;nextQ()">つぎへ ⏩</button>';
+  }else{
+    ngSound();
+    $('qbody').innerHTML='<div class="res ng">❌ '+furi('答えは '+Q.ans+Q.u)+'</div>'
+     +'<div class="note" style="text-align:center">'+furi('打ったのは '+typed+Q.u)+'</div>'
+     +exHTML
+     +(Q.ladder?'<div class="lad" id="miniLad">'+ladderHTML(Q.fam)+'</div>':'')
+     +'<div class="note" style="text-align:center">'+(Q.again?'あしたも 出るよ':'このあと もう1回 出るよ')+'</div>'
+     +'<button class="next" onclick="qi++;nextQ()">つぎへ ⏩</button>';
+  }
+  if(Q.ladder)setTimeout(()=>{const m=$('miniLad');if(m)animatePath(m,Q.fam,Q.from,Q.to);},ok?60:500);
+  $('qbody').querySelector('.res').scrollIntoView({block:'nearest'});
+}
+function finish(){
+  const n=results.filter(Boolean).length,all=results.length;
+  if(mode==='today')S.doneToday+=all;save();
+  const miss=[];queue.forEach((id,i)=>{if(!id.startsWith('↺')&&results[i]===false)miss.push(id);});
+  fanfare();flash('rgba(200,220,255,.35)');
+  $('doneIn').innerHTML='<div style="font-size:64px">'+(n===all?'🌟':n>=all-2?'✨':'🌱')+'</div>'
+   +'<div class="res" style="font-size:26px">'+n+' / '+all+' 問 ひとりで せいかい</div>'
+   +(miss.length?'<div class="note">あした もう一度 出る：<br><b>'+furi(miss.map(id=>id.replace('mix:','')).join('、 '))+'</b></div>'
+                :'<div class="note">ぜんぶ ひとりでできた！ 次に出るのは 何日か先。</div>')
+   +'<button class="next" onclick="goHome()">🌌 もどる</button>';
+  show('done');
+}
+goHome();
 </script>
 </body>
 </html>
