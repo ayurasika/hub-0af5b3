@@ -341,18 +341,13 @@ body::before{
     <div id="rel-area" style="display:none">
       <div class="write-area">
         <div class="rel-card">
-          <div class="rel-label">✨ 同じ字で、このことばも書ける？</div>
+          <div class="rel-label">✨ 同じ字のことば</div>
+          <div class="rel-hint">見るだけでOK。さっきの字がどこに入ってるか見てね</div>
           <div class="reading-display" id="rel-reading"></div>
-          <div class="rel-hint">さっき書けた字が入ってるよ。ことばぜんぶを紙に書こう！</div>
-          <div class="kanji-reveal" id="rel-kanji"></div>
-          <button class="btn-primary" id="rel-reveal-btn" onclick="relReveal()">書けた！答えを見る</button>
-          <div class="btn-row" id="rel-judge" style="display:none">
-            <button class="btn-wrong" onclick="relJudge(false)">ちがった...</button>
-            <button class="btn-correct" onclick="relJudge(true)">あってた！</button>
-          </div>
+          <div class="kanji-reveal show" id="rel-kanji"></div>
           <div class="rel-from" id="rel-from"></div>
         </div>
-        <button class="back-btn" style="margin:6px auto 0" onclick="relJudge(null)">とばして次へ →</button>
+        <button class="btn-primary" style="margin:6px auto 0" onclick="relJudge(true)">見た！次へ →</button>
       </div>
     </div>
     <div id="result-area" style="display:none"></div>
@@ -2045,28 +2040,21 @@ function showRelated(rel,from){
   relCur=rel;
   document.getElementById('practice-area').style.display='none';
   document.getElementById('rel-area').style.display='block';
-  document.getElementById('rel-reading').textContent=rel.r;
-  const kEl=document.getElementById('rel-kanji'); kEl.classList.remove('show'); kEl.textContent=rel.w;
-  document.getElementById('rel-from').textContent='';
-  document.getElementById('rel-from').dataset.from=from;
-  document.getElementById('rel-reveal-btn').style.display='block';
-  document.getElementById('rel-judge').style.display='none';
-}
-function relReveal(){
-  document.getElementById('rel-kanji').classList.add('show');
-  document.getElementById('rel-reveal-btn').style.display='none';
-  document.getElementById('rel-judge').style.display='flex';
-  const f=document.getElementById('rel-from'); f.textContent='さっきの「'+f.dataset.from+'」と同じ「'+relCur.ch+'」';
+  document.getElementById('rel-reading').textContent=rel.r.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));  // カタカナ→ひらがな
+  // 見るだけ（2026-12-25 あゆみ「書かなくても見るだけでもいい」）：最初から答えを出し、同じ字に色をつける
+  const kEl=document.getElementById('rel-kanji'); kEl.textContent='';
+  [...rel.w].forEach(c=>{const sp=document.createElement('span');sp.textContent=c;if(c===rel.ch)sp.style.color='#7a5cc9';kEl.appendChild(sp);});
+  document.getElementById('rel-from').textContent='さっきの「'+from+'」と同じ「'+rel.ch+'」';
 }
 function relJudge(ok){
   const rel=relCur; relCur=null;
   if(rel&&ok!==null){
     const now=Date.now(), rec=state.rel[rel.w]||(state.rel[rel.w]={n:0,ok:0,ng:0});
-    rec.n++; rec.last=now; rec.lastOk=ok; if(ok)rec.ok++; else rec.ng++;
+    rec.n++; rec.last=now; rec.lastOk=ok; rec.seen=(rec.seen||0)+1;  // 見るだけ版：見たら n と seen だけ増やす
     const dk=ymd(now); state.relDays=state.relDays||{};
     const d=state.relDays[dk]||(state.relDays[dk]=[0,0,[]]);
-    d[0]++; if(ok)d[1]++; else if(!d[2].includes(rel.w)) d[2].push(rel.w);
-    addXP(ok?5:2);
+    d[0]++;
+    addXP(2);
     saveState();
     if(SYNC_URL){ syncQueue['kR_'+dk]={v:d,t:now}; clearTimeout(syncTimer); syncTimer=setTimeout(syncFlush,1500); }
   }
